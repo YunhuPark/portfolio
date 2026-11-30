@@ -6,6 +6,10 @@ AI 모델과 LLM을 검증·보안·배포 가능한 시스템으로 구현하�
 
 [park-yunhu-portfolio.vercel.app](https://park-yunhu-portfolio.vercel.app/)
 
+<p align="center">
+  <img src="docs/demo.gif" alt="포트폴리오 데모 — 3D 히어로, 대표 사례 선택, 엔지니어링 원칙, 연락처" width="880">
+</p>
+
 ## Tech
 
 - Static HTML / CSS / Vanilla JS
