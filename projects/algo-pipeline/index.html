@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f0f1ed">
     <meta name="description" content="Algo Pipeline의 근거 기반 콘텐츠 생성, 검증 큐와 안전한 게시 흐름을 소개합니다">
-    <title>Algo Pipeline — Park Yunhu Portfolio</title>
+    <title>Algo Pipeline — 박윤후 포트폴리오</title>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/projects/case-study.css">
@@ -13,19 +13,19 @@
   <body class="case-page">
     <header class="case-header">
       <nav class="case-header__inner" aria-label="상세 페이지 내비게이션">
-        <a class="case-wordmark" href="/#top">PARK YUNHU</a>
-        <a class="case-back" href="/#story">← 대표 프로젝트</a>
+        <a class="case-wordmark" href="/#top"><strong>박윤후</strong><span>AI Engineer</span></a>
+        <a class="case-back" href="/#story">← 프로젝트 목록</a>
       </nav>
     </header>
     <main class="case-main">
       <section class="case-hero" aria-labelledby="caseTitle">
         <div class="case-hero__copy">
-          <p class="case-eyebrow">04 / CASE STUDY · EVIDENCE-BOUND AUTOMATION</p>
+          <p class="case-eyebrow">추가 프로젝트 / CASE STUDY · EVIDENCE-BOUND AUTOMATION</p>
           <h1 id="caseTitle">Algo Pipeline</h1>
           <p class="case-hero__tagline">근거가 확인된 주장만,<br>게시 가능한 흐름으로</p>
-          <p class="case-hero__intro">AI·테크 뉴스를 수집해 출처가 연결된 카드뉴스를 만들고, 검증된 큐를 통해 Instagram 게시까지 이어가는 로컬 자동화 시스템입니다</p>
+          <p class="case-hero__intro">AI·테크 뉴스를 수집해 출처가 연결된 카드뉴스를 만들고, 검증된 큐를 통해 Instagram 게시까지 이어가는 로컬 자동화 시스템입니다.</p>
         </div>
-        <figure class="case-hero__visual case-flow-visual" aria-label="Algo Pipeline 저장소에 기록된 근거 기반 콘텐츠 처리 흐름">
+        <figure class="case-hero__visual case-flow-visual" aria-label="Algo Pipeline 근거 기반 콘텐츠 처리 흐름">
           <p class="case-flow-visual__eyebrow">EVIDENCE-BOUND PUBLISHING</p>
           <div class="case-flow-steps" aria-hidden="true">
             <span class="case-flow-step">01<br>SOURCES</span>
@@ -48,46 +48,45 @@
         <section class="case-box" aria-labelledby="goalTitle">
           <span class="case-box__index">01 / PROJECT GOAL</span>
           <h2 id="goalTitle">뉴스 요약을 출처 있는 콘텐츠로</h2>
-          <p>AI·테크 뉴스를 카드뉴스로 만들 때는 문장이 자연스러운 것만으로 충분하지 않습니다 게시되는 주장이 원문 근거와 이어져야 합니다</p>
-          <p>Algo Pipeline은 수집, 주장 단위 검증, 카드 렌더링, 게시 큐를 연결하고 게시 직전까지 확인 가능한 상태를 유지합니다</p>
+          <p>AI·테크 뉴스를 카드뉴스로 만들 때는 문장이 자연스러운 것만으로 충분하지 않습니다. 게시되는 주장이 원문 근거와 이어져야 합니다.</p>
+          <p>Algo Pipeline은 수집, 주장 단위 검증, 카드 렌더링, 게시 큐를 연결하고 게시 직전까지 확인 가능한 상태를 유지합니다.</p>
         </section>
         <section class="case-box" aria-labelledby="roleTitle">
-          <span class="case-box__index">02 / DOCUMENTED SCOPE</span>
-          <h2 id="roleTitle">README에 기록된 시스템 범위</h2>
-          <p>공개 저장소 문서는 제품 흐름을 상세히 설명하지만 개인 역할의 세부 분담은 특정하지 않습니다 아래는 확인 가능한 구현 범위입니다</p>
+          <span class="case-box__index">02 / ROLE &amp; CONTRIBUTION</span>
+          <h2 id="roleTitle">수집부터 감독 게시까지 구현</h2>
+          <p>수집·검증·렌더·게시 큐로 이어지는 제품 흐름을 설계하고 구현했습니다.</p>
           <ul>
-            <li>Tavily·OpenAI 기반 수집과 콘텐츠 생성</li>
-            <li>결정론적 검증과 semantic critic을 통한 claim 확인</li>
-            <li>SQLite Queue, FastAPI·Flask 대시보드와 Instagram 게시</li>
+            <li>Tavily·OpenAI 기반 수집과 콘텐츠 생성을 연결했습니다.</li>
+            <li>결정론적 검증과 semantic critic으로 주장을 확인했습니다.</li>
+            <li>SQLite Queue, FastAPI·Flask 대시보드와 Instagram 게시 흐름을 구현했습니다.</li>
           </ul>
         </section>
         <section class="case-box case-box--wide" aria-labelledby="whyTitle">
           <span class="case-box__index">03 / PROBLEM SOLVING · WHY</span>
           <h2 id="whyTitle">생성보다 게시 경로의 우회를 막다</h2>
-          <p>잘못된 주장뿐 아니라 같은 콘텐츠의 중복 게시, 원격 성공 여부가 불확실한 상태에서의 재시도도 운영 위험입니다 그래서 게시 기능을 자유로운 업로드 버튼이 아니라 출처와 상태를 확인하는 큐로 제한합니다</p>
+          <p>잘못된 주장뿐 아니라 같은 콘텐츠의 중복 게시, 원격 성공 여부가 불확실한 상태에서의 재시도도 운영 위험입니다. 그래서 게시 기능을 자유로운 업로드 버튼이 아니라 출처와 상태를 확인하는 큐로 제한합니다.</p>
           <div class="case-decision-grid">
             <article class="case-decision">
               <span class="case-decision__metric">Claim lineage</span>
               <h3>근거 없는 문장은 렌더·게시에서 제외</h3>
-              <p>Queue의 출처 메타데이터·스키마 버전·lineage hash를 검사하고, Fact Checker는 근거에 연결된 주장만 다음 단계로 보냅니다</p>
+              <p>Queue의 출처 메타데이터·스키마 버전·lineage hash를 검사하고, Fact Checker는 근거에 연결된 주장만 다음 단계로 보냅니다.</p>
             </article>
             <article class="case-decision">
               <span class="case-decision__metric">Fail closed</span>
               <h3>불확실한 게시 시도를 자동 반복하지 않기</h3>
-              <p>게시 호출 전 시도를 DB에 기록합니다 원격 ID가 비었거나 저장이 실패했거나 시도가 오래된 경우에는 자동 재시도하지 않도록 설계했습니다</p>
+              <p>게시 호출 전 시도를 DB에 기록합니다. 원격 ID가 비었거나 저장이 실패했거나 시도가 오래된 경우에는 자동 재시도하지 않도록 설계했습니다.</p>
             </article>
           </div>
         </section>
         <section class="case-box case-box--wide" aria-labelledby="resultTitle">
           <span class="case-box__index">04 / OUTCOME &amp; LIMITATION</span>
           <h2 id="resultTitle">자동화는 기본값이 아니라 검증 뒤에</h2>
-          <div class="case-result-tags" aria-label="저장소에 기록된 운영 규칙"><span>자동 게시 기본 OFF</span><span>임시 DB 테스트</span><span>감독 게시 경로</span></div>
-          <p>README에 따르면 테스트는 운영 데이터베이스가 아닌 임시 DB에서 실행합니다 직접 게시나 lineage가 없는 큐 경로는 차단되고, 게시 전환은 staging 검증과 감독 게시 이후에만 허용합니다</p>
-          <p class="case-reflection">공개 README에는 운영 성과나 사용량 수치가 제시되어 있지 않아, 여기서는 안전 계약과 확인 가능한 동작만 결과로 정리했습니다</p>
+          <p>자동 게시는 기본값으로 꺼 두고, 테스트가 운영 데이터를 건드리지 않도록 임시 DB에서 실행하게 만들었습니다. 직접 게시나 lineage가 없는 큐 경로는 차단되며, 게시 전환은 staging 검증과 감독 게시 이후에만 허용합니다.</p>
+          <p class="case-reflection">다음 단계는 실제 게시 운영에서 중복 방지와 감독 게시 흐름이 어떻게 동작했는지 사례로 정리하는 것입니다.</p>
         </section>
       </div>
       <footer class="case-footer">
-        <p>Queue 검증과 게시 전환 절차는 저장소의 운영 문서에서 확인할 수 있습니다</p>
+        <p>Queue 검증과 게시 전환 절차는 저장소에서 확인할 수 있습니다.</p>
         <div class="case-footer__links"><a href="https://github.com/YunhuPark/algo-pipeline" target="_blank" rel="noopener noreferrer">GitHub에서 코드와 운영 문서 보기 ↗</a></div>
       </footer>
     </main>
