@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f0f1ed">
     <meta name="description" content="DevOrch의 AI 코딩 에이전트 변경 통제 흐름과 공개 결함 평가 결과를 소개합니다">
-    <title>DevOrch — Park Yunhu Portfolio</title>
+    <title>DevOrch — 박윤후 포트폴리오</title>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/projects/case-study.css">
@@ -13,8 +13,8 @@
   <body class="case-page">
     <header class="case-header">
       <nav class="case-header__inner" aria-label="상세 페이지 내비게이션">
-        <a class="case-wordmark" href="/#top">PARK YUNHU</a>
-        <a class="case-back" href="/#story">← 대표 프로젝트</a>
+        <a class="case-wordmark" href="/#top"><strong>박윤후</strong><span>AI Engineer</span></a>
+        <a class="case-back" href="/#story">← 프로젝트 목록</a>
       </nav>
     </header>
     <main class="case-main">
@@ -23,9 +23,9 @@
           <p class="case-eyebrow">02 / CASE STUDY · AGENT SAFETY</p>
           <h1 id="caseTitle">DevOrch</h1>
           <p class="case-hero__tagline">에이전트가 코드를 바꿔도,<br>승인 없이 반영되지 않게</p>
-          <p class="case-hero__intro">AI 에이전트의 코드 변경을 위험 분석·독립 리뷰·테스트·사람 승인 뒤에 새 브랜치로 반영하는 통제 엔진입니다</p>
+          <p class="case-hero__intro">AI 에이전트의 코드 변경을 위험 분석·독립 리뷰·테스트·사람 승인 뒤에 새 브랜치로 반영하는 통제 엔진입니다.</p>
         </div>
-        <figure class="case-hero__visual case-flow-visual" aria-label="DevOrch 저장소에 기록된 에이전트 변경 통제 흐름">
+        <figure class="case-hero__visual case-flow-visual" aria-label="DevOrch 에이전트 변경 통제 흐름">
           <p class="case-flow-visual__eyebrow">CONTROLLED AGENT WORKFLOW</p>
           <div class="case-flow-steps" aria-hidden="true">
             <span class="case-flow-step">01<br>ANALYZE</span>
@@ -48,46 +48,45 @@
         <section class="case-box" aria-labelledby="goalTitle">
           <span class="case-box__index">01 / PROJECT GOAL</span>
           <h2 id="goalTitle">에이전트 변경에 승인 경계를 두기</h2>
-          <p>코딩 에이전트가 작업 트리를 고칠 수 있어도 리뷰와 테스트를 건너뛰거나 스스로 승인해 바로 반영하지 못하게 하는 것이 핵심입니다</p>
-          <p>위험도가 높은 변경은 사람의 판단을 기다리고, 통과한 변경만 새 브랜치에 반영하는 흐름을 제공합니다</p>
+          <p>코딩 에이전트가 작업 트리를 고칠 수 있어도 리뷰와 테스트를 건너뛰거나 스스로 승인해 바로 반영하지 못하게 하는 것이 핵심입니다.</p>
+          <p>위험도가 높은 변경은 사람의 판단을 기다리고, 통과한 변경만 새 브랜치에 반영하는 흐름을 제공합니다.</p>
         </section>
         <section class="case-box" aria-labelledby="roleTitle">
-          <span class="case-box__index">02 / DOCUMENTED SCOPE</span>
-          <h2 id="roleTitle">저장소에 기록된 구성 범위</h2>
-          <p>개인별 기여 분담을 임의로 추정하지 않고, README에 명시된 기능 범위로 요약했습니다</p>
+          <span class="case-box__index">02 / ROLE &amp; CONTRIBUTION</span>
+          <h2 id="roleTitle">승인 경계와 격리를 설계하고 구현</h2>
+          <p>승인 경계, MCP 도구 흐름, 테스트 격리 정책을 설계하고 구현했습니다.</p>
           <ul>
-            <li>MCP 도구로 분석·독립 리뷰·테스트·변경 적용 연결</li>
-            <li>사람만 실행하는 승인 절차와 정책 확인</li>
-            <li>서명된 변경 기록과 읽기 전용 진행 대시보드</li>
+            <li>MCP 도구로 분석·독립 리뷰·테스트·변경 적용을 연결했습니다.</li>
+            <li>사람만 실행할 수 있는 승인 절차와 정책 확인을 분리했습니다.</li>
+            <li>서명된 변경 기록과 읽기 전용 진행 대시보드를 구현했습니다.</li>
           </ul>
         </section>
         <section class="case-box case-box--wide" aria-labelledby="whyTitle">
           <span class="case-box__index">03 / PROBLEM SOLVING · WHY</span>
           <h2 id="whyTitle">AI 리뷰를 안전 보증으로 취급하지 않다</h2>
-          <p>테스트에 심은 결함과 실제 공개 저장소에서 나중에 수정된 결함을 나눠 평가했습니다 README는 실제 결함 평가에서 리뷰 모델이 놓친 사례와 샌드박스 없는 실행의 위험도 공개합니다</p>
+          <p>테스트에 심은 결함과 실제 공개 저장소에서 나중에 수정된 결함을 나눠 평가했습니다. 실제 결함 평가에서 리뷰 모델이 놓친 사례와 샌드박스 없는 실행의 위험도 함께 공개합니다.</p>
           <div class="case-decision-grid">
             <article class="case-decision">
               <span class="case-decision__metric">5 / 12 탐지</span>
               <h3>리뷰 점수보다 승인 경계를 제품화</h3>
-              <p>세 리뷰어를 쓴 구성도 공개 저장소의 실제 결함 12개 중 5개를 찾았고, 7개는 놓쳤습니다 그래서 READY를 안전 보증으로 부르지 않고, 필요한 변경은 사람 승인 뒤에만 적용하도록 합니다</p>
+              <p>세 리뷰어를 쓴 구성도 공개 저장소의 실제 결함 12개 중 5개를 찾았고, 7개는 놓쳤습니다. 그래서 READY를 안전 보증으로 부르지 않고, 필요한 변경은 사람 승인 뒤에만 적용하도록 합니다.</p>
             </article>
             <article class="case-decision">
               <span class="case-decision__metric">Docker sandbox</span>
               <h3>테스트 실행 자체도 격리</h3>
-              <p>샌드박스가 없으면 에이전트가 쓴 테스트가 같은 사용자 권한으로 실행되어 승인 키를 읽을 수 있는 위험을 README가 재현해 설명합니다 Docker 격리 또는 승인 거부 정책을 안전 경계로 둡니다</p>
+              <p>샌드박스가 없으면 에이전트가 쓴 테스트가 같은 사용자 권한으로 실행되어 승인 키를 읽을 수 있는 위험을 재현해 확인했습니다. Docker 격리 또는 승인 거부 정책을 안전 경계로 둡니다.</p>
             </article>
           </div>
         </section>
         <section class="case-box case-box--wide" aria-labelledby="resultTitle">
           <span class="case-box__index">04 / OUTCOME &amp; LIMITATION</span>
           <h2 id="resultTitle">통제 장치와 한계를 함께 공개</h2>
-          <div class="case-result-tags" aria-label="검증 사실"><span>MCP 단계별 도구</span><span>사람 승인 분리</span><span>실제 결함 평가 공개</span></div>
-          <p>저장소는 분석부터 적용까지의 제어 흐름과 공격 시나리오 검증을 문서화했습니다 다만 리뷰 모델은 실제 결함을 놓칠 수 있으며, 처음 사용하는 사람의 독립적인 사용성 검증은 아직 하지 않았다고 명시합니다</p>
-          <p class="case-reflection">핵심은 모델이 완벽하다고 주장하는 대신, 모델이 틀릴 수 있다는 전제 아래 승인·격리·감사 경계를 설계하는 것입니다</p>
+          <p>분석부터 적용까지의 제어 흐름과 공격 시나리오를 검증했습니다. MCP 단계별 도구와 사람 승인 절차를 분리했고, 실제 결함 평가 결과도 함께 공개했습니다. 다만 리뷰 모델은 실제 결함을 놓칠 수 있습니다. 다음 단계는 결함 표본을 넓혀 탐지율 변화를 추적하고, 처음 사용하는 사람의 독립적인 사용성도 검증하는 것입니다.</p>
+          <p class="case-reflection">핵심은 모델이 완벽하다고 주장하는 대신, 모델이 틀릴 수 있다는 전제 아래 승인·격리·감사 경계를 설계하는 것입니다.</p>
         </section>
       </div>
       <footer class="case-footer">
-        <p>평가 방법, 한계와 안전 모델은 저장소 문서에서 확인할 수 있습니다</p>
+        <p>평가 방법, 한계와 안전 모델은 저장소에서 확인할 수 있습니다.</p>
         <div class="case-footer__links"><a href="https://github.com/YunhuPark/devorch" target="_blank" rel="noopener noreferrer">GitHub에서 코드와 평가 보기 ↗</a></div>
       </footer>
     </main>
