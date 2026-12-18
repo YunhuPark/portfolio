@@ -76,6 +76,7 @@ button { font: inherit; }
 .featured-card__media { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #111b26; }
 .featured-card__media::after { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(6,13,20,.02), rgba(6,13,20,.16)); }
 .featured-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .65s cubic-bezier(.2,.7,.2,1), opacity .28s ease; }
+.featured-card__media img.featured-card__image--medi { object-position: 28% center; }
 .featured-card__media video { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #111b26; opacity: 0; transition: opacity .28s ease; }
 .featured-card__media--portrait video { object-fit: contain; }
 .featured-card__media.is-playing video { opacity: 1; }
