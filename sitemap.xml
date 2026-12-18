@@ -6,38 +6,28 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://park-yunhu-portfolio.vercel.app/project-devorch</loc>
+    <loc>https://park-yunhu-portfolio.vercel.app/projects/topic-ai/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://park-yunhu-portfolio.vercel.app/project-topic-thread</loc>
+    <loc>https://park-yunhu-portfolio.vercel.app/projects/devorch/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://park-yunhu-portfolio.vercel.app/project-algo</loc>
+    <loc>https://park-yunhu-portfolio.vercel.app/projects/shorts-studio/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://park-yunhu-portfolio.vercel.app/project-medi-matrix</loc>
+    <loc>https://park-yunhu-portfolio.vercel.app/projects/algo-pipeline/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://park-yunhu-portfolio.vercel.app/project-medical-insight</loc>
+    <loc>https://park-yunhu-portfolio.vercel.app/projects/tactile-ui/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://park-yunhu-portfolio.vercel.app/project-imst-mamba</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://park-yunhu-portfolio.vercel.app/project-yt-growth-coach</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
 </urlset>

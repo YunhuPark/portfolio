@@ -20,3 +20,4 @@ jobs:
         with:
           node-version: 20
       - run: npx --yes html-validate "*.html"
+      - run: npx --yes html-validate "projects/*/index.html"

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f0f1ed">
+    <meta name="description" content="Tactile UI의 문제 정의, 공개 README에 기록된 기여 범위, 구현 원칙과 검증 결과를 소개합니다">
+    <title>Tactile UI — Park Yunhu Portfolio</title>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/projects/case-study.css">
+  </head>
+  <body class="case-page">
+    <header class="case-header">
+      <nav class="case-header__inner" aria-label="상세 페이지 내비게이션">
+        <a class="case-wordmark" href="/#top">PARK YUNHU</a>
+        <a class="case-back" href="/#story">← 대표 프로젝트</a>
+      </nav>
+    </header>
+    <main class="case-main">
+      <section class="case-hero" aria-labelledby="caseTitle">
+        <div class="case-hero__copy">
+          <p class="case-eyebrow">05 / CASE STUDY · AI DEVELOPER TOOLS</p>
+          <h1 id="caseTitle">Tactile UI</h1>
+          <p class="case-hero__tagline">AI가 만든 모바일 화면에<br>움직임과 감각을 더하다</p>
+          <p class="case-hero__intro">AI 코딩 에이전트가 만드는 획일적인 모바일 UI에 스프링 모션·햅틱·제스처를 적용하도록 돕는 Flutter·React Native UX 하네스입니다</p>
+        </div>
+        <figure class="case-hero__visual"><img src="/assets/images/tactile-ui.webp" alt="Tactile UI 앱 아이디어 입력 화면과 모바일 UI 목업"></figure>
+      </section>
+
+      <dl class="case-meta" aria-label="프로젝트 개요">
+        <div class="case-meta__item"><dt>PROVIDES</dt><dd>규칙 · 에이전트 스킬<br>템플릿 · CLI · 쇼케이스</dd></div>
+        <div class="case-meta__item"><dt>PLATFORMS</dt><dd>Flutter · React Native<br>Expo</dd></div>
+        <div class="case-meta__item"><dt>FOCUS</dt><dd>Motion · Haptics<br>Gestures · Mobile UX</dd></div>
+      </dl>
+
+      <div class="case-story-grid">
+        <section class="case-box" aria-labelledby="goalTitle">
+          <span class="case-box__index">01 / PROJECT GOAL</span>
+          <h2 id="goalTitle">모바일 AI Slop을 줄이기</h2>
+          <p>AI 코딩 에이전트가 빠르게 만든 모바일 UI는 화면은 그럴듯해도 모션·터치 피드백·제스처가 빠져 밋밋하게 느껴질 수 있습니다</p>
+          <p>Tactile UI는 이를 보완할 모바일 UX 규칙과 재사용 가능한 모션·스타터 키트를 제공합니다</p>
+        </section>
+        <section class="case-box" aria-labelledby="roleTitle">
+          <span class="case-box__index">02 / CONTRIBUTION SCOPE</span>
+          <h2 id="roleTitle">저장소에 기록된 제공 범위</h2>
+          <p>README에는 다음 구성 요소가 프로젝트의 기능으로 정리되어 있습니다</p>
+          <ul>
+            <li>Flutter·React Native용 rules와 agent skills</li>
+            <li>초기화·추가·스캐폴드·목록을 위한 CLI</li>
+            <li>웹 쇼케이스와 AI App Director</li>
+          </ul>
+          <p class="case-note">공개 문서에 개인 역할의 세부 분담은 따로 명시되어 있지 않아, 여기서는 저장소의 확인 가능한 제공 범위로 표현했습니다</p>
+        </section>
+        <section class="case-box case-box--wide" aria-labelledby="whyTitle">
+          <span class="case-box__index">03 / APPROACH · WHY</span>
+          <h2 id="whyTitle">한 번의 프롬프트보다 재사용 가능한 규칙으로</h2>
+          <p>화면마다 모션을 즉흥적으로 요청하기보다, 에이전트가 반복해서 적용할 수 있는 규칙·스킬·템플릿으로 묶는 접근입니다</p>
+          <div class="case-decision-grid">
+            <article class="case-decision">
+              <span class="case-decision__metric">29 motions · 8 kits</span>
+              <h3>여러 플랫폼에서 재사용</h3>
+              <p>Flutter와 React Native 각각에서 모션 29종과 스타터 키트 8종을 제공합니다 README는 생성 결과를 결정적으로 유지하는 방향을 설명합니다</p>
+            </article>
+            <article class="case-decision">
+              <span class="case-decision__metric">0 third-party deps</span>
+              <h3>Flutter 템플릿 의존성 최소화</h3>
+              <p>Flutter 템플릿은 서드파티 패키지에 의존하지 않는 형태로 구성되어 있습니다 README에 구체적인 실패 사례나 대안 비교 기록은 별도로 제시되어 있지 않습니다</p>
+            </article>
+          </div>
+        </section>
+        <section class="case-box case-box--wide" aria-labelledby="resultTitle">
+          <span class="case-box__index">04 / OUTCOME &amp; RETROSPECTIVE</span>
+          <h2 id="resultTitle">구현 항목과 검사 결과를 확인 가능하게</h2>
+          <div class="case-result-tags" aria-label="확인된 결과"><span>Flutter analyze 경고 0건</span><span>React Native strict TypeScript · Jest</span><span>29 motions · 8 kits</span></div>
+          <p>Flutter와 React Native 양쪽의 템플릿·규칙을 제공하고, 정적 분석과 타입·테스트 검사 결과를 README에 기록했습니다</p>
+          <p class="case-reflection">다음 확장 항목으로 SwiftUI가 로드맵에 있지만, 공개 README에는 실제 사용자 채택 수치나 구체적인 실패 회고는 없습니다</p>
+        </section>
+      </div>
+      <footer class="case-footer">
+        <p>템플릿, CLI와 검증 명령은 저장소에서 더 자세히 확인할 수 있습니다</p>
+        <div class="case-footer__links"><a href="https://github.com/YunhuPark/tactile-ui" target="_blank" rel="noreferrer">GitHub에서 코드와 구현 보기 ↗</a></div>
+      </footer>
+    </main>
+  </body>
+</html>

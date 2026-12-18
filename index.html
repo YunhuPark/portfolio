@@ -1,186 +1,136 @@
 <!doctype html>
 <html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070b12">
+    <meta name="description" content="Park Yunhu — AI Engineer LLM Agent, RAG, Evaluation, and systems that earn their place">
+    <meta property="og:title" content="Park Yunhu — AI Engineer">
+    <meta property="og:description" content="Building AI that earns its place">
+    <meta property="og:type" content="website">
+    <title>Park Yunhu — AI Engineer</title>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.31/dist/lenis.css">
+    <link rel="stylesheet" href="/styles.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+    <script defer src="https://unpkg.com/lenis@1.3.31/dist/lenis.min.js"></script>
+    <script defer src="/src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#hero">본문으로 건너뛰기</a>
+    <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AI 모델과 LLM을 검증·보안·배포 가능한 시스템으로 구현하는 AI Engineer 박윤후의 포트폴리오.">
-  <meta name="theme-color" content="#11110f">
-  <meta property="og:title" content="박윤후 | AI Engineer Portfolio">
-  <meta property="og:description" content="AI 모델과 LLM을 검증·보안·배포 가능한 시스템으로 구현하는 AI Engineer 박윤후의 포트폴리오.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://park-yunhu-portfolio.vercel.app/">
-  <meta property="og:image" content="https://park-yunhu-portfolio.vercel.app/assets/og-cover.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="PARK YUNHU AI Engineer Portfolio">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="박윤후 | AI Engineer Portfolio">
-  <meta name="twitter:description" content="AI 모델과 LLM을 검증·보안·배포 가능한 시스템으로 구현하는 AI Engineer 박윤후의 포트폴리오.">
-  <meta name="twitter:image" content="https://park-yunhu-portfolio.vercel.app/assets/og-cover.jpg">
-  <link rel="canonical" href="https://park-yunhu-portfolio.vercel.app/">
-  <title>박윤후 | AI Engineer Portfolio</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/styles.css?v=12">
-  <link rel="stylesheet" href="assets/refinements.css?v=16">
-  <link rel="stylesheet" href="assets/impact.css?v=1">
-  <script defer src="assets/spline-config.js?v=9"></script>
-  <script defer src="assets/reliability-core.js?v=9"></script>
-  <script defer src="assets/site.js?v=16"></script>
-  <script defer src="assets/spline-loader.js?v=9"></script>
-</head>
+    <header class="site-header" id="siteHeader">
+      <a class="wordmark" href="#top" aria-label="Park Yunhu, 홈">
+        <span class="wordmark__mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>PARK <b>YUNHU</b><small>DEVELOPER PORTFOLIO</small></span>
+      </a>
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <a class="nav-github" href="https://github.com/YunhuPark" target="_blank" rel="noreferrer">GitHub에서 보기 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
 
-<body>
-  <a class="skip-link" href="#main">본문으로 이동</a>
-
-  <header class="site-header">
-    <a class="wordmark" href="/" aria-label="박윤후 포트폴리오 홈"><span>PY</span><i>/</i><span>26</span></a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav id="site-nav" class="site-nav" aria-label="주요 탐색">
-      <a href="#impact">Impact</a>
-      <a href="#work">Work</a>
-      <a href="#research">Research</a>
-      <a href="#process">Process</a>
-      <a href="https://github.com/YunhuPark" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </nav>
-  </header>
-
-  <main id="main">
-    <section class="hero hero-3d" aria-labelledby="hero-title">
-      <div class="hero-kicker"><span>AI ENGINEER</span><span>SEOUL, KR</span><span>PORTFOLIO 2026</span></div>
-      <div class="hero-3d-layout">
-        <div class="hero-copy">
-          <h1 id="hero-title" class="hero-name hero-name-3d" aria-label="Park Yunhu">PARK<br>YUNHU</h1>
-          <p class="hero-statement hero-statement-3d">불확실한 AI 결과를<br><em>검증 가능한 시스템</em>으로 바꿉니다.</p>
-          <div class="hero-note hero-note-3d"><span class="accent-rule" aria-hidden="true"></span><p>LLM Systems · Medical AI · Causal Analysis</p><p>Reliability · Security · Evaluation</p></div>
-        </div>
-        <div class="hero-scene-shell" data-spline-slot>
-          <div class="scene-topline"><span>RELIABILITY CORE / 01</span><span class="scene-live"><i aria-hidden="true"></i> INTERACTIVE SYSTEM MAP</span></div>
-          <div class="scene-canvas-wrap">
-            <canvas id="hero-core" class="scene-canvas" aria-label="검증, 보안, 배포를 상징하는 인터랙티브 3D 코어"></canvas>
-            <div class="scene-fallback" aria-hidden="true"><span class="fallback-ring ring-a"></span><span class="fallback-ring ring-b"></span><span class="fallback-ring ring-c"></span><span class="fallback-core"></span></div>
-            <div class="scene-orbit-labels" aria-hidden="true"><span>VALIDATION</span><span>SECURITY</span><span>DEPLOYMENT</span></div>
-            <div class="scene-crosshair" aria-hidden="true"></div>
+    <main id="top">
+      <section class="intro-section" id="hero" aria-labelledby="heroTitle">
+        <div class="intro-panel">
+          <div class="intro-content">
+            <p class="intro-kicker" data-hero-reveal><span class="status-dot"></span> AI ENGINEER · PORTFOLIO</p>
+            <h1 id="heroTitle" data-hero-reveal>실제 업무에 닿는<br><em>AI를 만듭니다</em></h1>
+            <p class="intro-summary" data-hero-reveal>LLM Agent와 RAG 기반으로 검색·추론·평가를 설계해 제품과 업무 흐름에 적용합니다</p>
+            <div class="intro-skills" aria-label="전문 분야" data-hero-reveal><span>LLM AGENT</span><span>RAG</span><span>EVALUATION</span></div>
           </div>
-          <div class="scene-bottomline"><div><small>INPUT</small><strong>CHAOTIC OUTPUT</strong></div><span aria-hidden="true">→</span><div><small>OUTPUT</small><strong>VERIFIED SYSTEM</strong></div></div>
+        </div>
+      </section>
+
+      <section class="about-section" id="introduction" aria-labelledby="aboutTitle">
+        <div class="about-inner">
+          <p class="eyebrow eyebrow--about" data-reveal><span>01</span><span aria-hidden="true">/</span><span>자기소개</span></p>
+          <div class="about-grid" data-reveal>
+            <h2 id="aboutTitle">안녕하세요,<br><em>박윤후입니다</em></h2>
+            <div class="about-copy">
+              <p class="about-copy__lead">AI Engineer로서 LLM Agent와 RAG를 중심으로 AI 시스템을 설계합니다</p>
+              <p>검색·추론·평가를 연결해 실제 제품과 업무 흐름에서 활용할 수 있는 AI 경험을 만드는 데 집중합니다</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    <section class="featured-section" id="story" aria-labelledby="featuredTitle">
+      <div class="featured-inner">
+        <div class="featured-heading" data-reveal>
+          <div>
+            <p class="eyebrow eyebrow--dark">02 / FEATURED PROJECTS</p>
+            <h2 id="featuredTitle">대표 프로젝트를<br><em>한눈에</em></h2>
+          </div>
+          <p class="section-note">LLM·RAG와 에이전트 안전성, 검증 가능한 AI 제품 순으로 골랐습니다<br>카드를 눌러 프로젝트별 목표·기여·판단·검증을 확인하세요</p>
+        </div>
+        <div class="featured-grid" aria-label="AI Engineer 대표 프로젝트 5개">
+          <article class="featured-item" data-reveal>
+            <a class="featured-card" href="/projects/topic-ai/" aria-label="Topic AI 프로젝트 상세 사례 보기">
+              <div class="featured-card__media" data-card-preview>
+                <img src="/assets/images/topic-ai.webp" alt="topic-ai 공개 데모의 로그인 화면" loading="lazy" decoding="async">
+                <video src="/assets/media/topic-ai-demo.mp4" muted playsinline preload="none" data-preview-end="7" aria-hidden="true"></video>
+              </div>
+              <div class="featured-card__body">
+                <div class="featured-card__meta"><span>01 / KNOWLEDGE · RAG</span><span>PYTHON</span></div>
+                <h3>Topic AI</h3>
+                <p>흩어진 사내 지식을 한 주제의 흐름으로 모으고, 검색 결과를 다음 할 일과 결정 근거로 연결합니다</p>
+                <span class="featured-card__cta">프로젝트 스토리 보기 <b aria-hidden="true">↗</b></span>
+              </div>
+            </a>
+          </article>
+          <article class="featured-item" data-reveal>
+            <a class="featured-card" href="/projects/devorch/" aria-label="DevOrch 프로젝트 상세 사례 보기">
+              <div class="featured-card__media featured-card__media--flow" aria-hidden="true"><div class="featured-flow"><span>AGENT</span><b>→</b><span>REVIEW</span><b>→</b><span>TEST</span><b>→</b><span>HUMAN<br>APPROVAL</span></div><small>SAFE CHANGE PIPELINE</small></div>
+              <div class="featured-card__body">
+                <div class="featured-card__meta"><span>02 / AGENT SAFETY · MCP</span><span>PYTHON</span></div>
+                <h3>DevOrch</h3>
+                <p>위험 분석·독립 리뷰·테스트·사람 승인을 거친 변경만 반영하는 에이전트 통제 엔진입니다</p>
+                <span class="featured-card__cta">프로젝트 스토리 보기 <b aria-hidden="true">↗</b></span>
+              </div>
+            </a>
+          </article>
+          <article class="featured-item" data-reveal>
+            <a class="featured-card" href="/projects/shorts-studio/" aria-label="Shorts Studio 프로젝트 상세 사례 보기">
+              <div class="featured-card__media featured-card__media--portrait" data-card-preview>
+                <img src="/assets/images/shorts-studio-storyboard.webp" alt="Shorts Studio 스토리보드와 생성 장면 대시보드" loading="lazy" decoding="async">
+                <video src="/assets/media/shorts-studio-demo.mp4" muted playsinline preload="none" data-preview-end="7" aria-hidden="true"></video>
+              </div>
+              <div class="featured-card__body">
+                <div class="featured-card__meta"><span>03 / MULTIMODAL PIPELINE</span><span>PYTHON</span></div>
+                <h3>Shorts Studio</h3>
+                <p>스토리보드에서 생성·검수·렌더까지 연결하는 9:16 영상 제작 파이프라인입니다</p>
+                <span class="featured-card__cta">프로젝트 스토리 보기 <b aria-hidden="true">↗</b></span>
+              </div>
+            </a>
+          </article>
+          <article class="featured-item" data-reveal>
+            <a class="featured-card" href="/projects/algo-pipeline/" aria-label="Algo Pipeline 프로젝트 상세 사례 보기">
+              <div class="featured-card__media featured-card__media--flow" aria-hidden="true"><div class="featured-flow"><span>SOURCES</span><b>→</b><span>CLAIMS</span><b>→</b><span>VERIFY</span><b>→</b><span>QUEUE</span></div><small>EVIDENCE-BOUND PUBLISHING</small></div>
+              <div class="featured-card__body">
+                <div class="featured-card__meta"><span>04 / EVIDENCE · AUTOMATION</span><span>PYTHON</span></div>
+                <h3>Algo Pipeline</h3>
+                <p>출처에 연결된 주장만 검증 큐를 거쳐 게시하는 AI 콘텐츠 파이프라인입니다</p>
+                <span class="featured-card__cta">프로젝트 스토리 보기 <b aria-hidden="true">↗</b></span>
+              </div>
+            </a>
+          </article>
+          <article class="featured-item" data-reveal>
+            <a class="featured-card" href="/projects/tactile-ui/" aria-label="Tactile UI 프로젝트 상세 사례 보기">
+              <div class="featured-card__media"><img src="/assets/images/tactile-ui.webp" alt="Tactile UI 앱 아이디어 입력과 모바일 화면" loading="lazy" decoding="async"></div>
+              <div class="featured-card__body">
+                <div class="featured-card__meta"><span>05 / AI DEVELOPER TOOLS</span><span>TYPESCRIPT</span></div>
+                <h3>Tactile UI</h3>
+                <p>AI 코딩 에이전트의 모바일 화면에 모션·햅틱·제스처 규칙을 더하는 UX 하네스입니다</p>
+                <span class="featured-card__cta">프로젝트 스토리 보기 <b aria-hidden="true">↗</b></span>
+              </div>
+            </a>
+          </article>
         </div>
       </div>
     </section>
 
-    <section id="glance" class="glance-section paper-section" aria-labelledby="glance-title">
-      <div class="section-index"><span>00</span><span>AT A GLANCE</span></div>
-      <div class="glance-body">
-        <h2 id="glance-title">한눈에 보기</h2>
-        <p>AI 엔지니어 박윤후입니다. LLM 에이전트가 근거 없이 움직이지 않도록 검증·승인·실패 처리를 설계하고, 데이터 분석은 상관에서 멈추지 않고 인과추론으로 확인합니다. 아래 수치는 저장소와 사례 페이지에서 확인할 수 있고, 잘 안 된 부분과 측정하지 못한 것도 함께 적었습니다.</p>
-        <ul>
-          <li><a href="/project-devorch">DevOrch</a> — 에이전트가 쓴 코드는 사람이 승인해야 반영됩니다. 실제 Claude Code 작업 4건이 모두 게이트를 통과했고, 실제 결함 탐지는 12개 중 5개입니다.</li>
-          <li><a href="/project-algo">Algo Pipeline</a> — 근거에 연결된 주장만 발행합니다. 자동 발행은 기본 OFF이고, 테스트는 158개에서 198개로 늘었습니다.</li>
-          <li><a href="/project-medical-insight">Medical Insight Lab</a> — 3,713개 영상으로 "공포 제목이 조회수를 높인다"는 통념을 PSM·DiD로 검증했습니다(PSM 약 0.65배).</li>
-        </ul>
-        <p class="glance-stack">Stack · Python, TypeScript, FastAPI, Next.js, React, PyTorch, scikit-learn, statsmodels, LangChain, Chroma, MCP, OpenAI·Anthropic·Gemini API, SQLite, Docker, GitHub Actions</p>
-      </div>
-    </section>
-
-    <section id="impact" class="impact-section paper-section" aria-labelledby="impact-title">
-      <div class="section-index"><span>01</span><span>VERIFIED IMPACT</span></div>
-      <div class="impact-intro">
-        <h2 id="impact-title">무엇을 만들었는지보다,<br><em>무엇이 좋아졌는지.</em></h2>
-        <div class="impact-summary">
-          <p>현재 GitHub의 merged PR, README, 검증 기록에서 바로 확인할 수 있는 수치만 사용했습니다. 프로젝트마다 가장 설명력이 큰 변화 하나를 먼저 보여줍니다.</p>
-          <a href="https://github.com/YunhuPark" target="_blank" rel="noopener noreferrer">VERIFY ON GITHUB ↗</a>
-        </div>
-      </div>
-
-      <div class="impact-list">
-        <a class="impact-row" href="/project-devorch">
-          <div class="impact-label"><span>01 / AGENT CONTROL</span><b>DevOrch</b><small>MCP control plane</small></div>
-          <div class="impact-number"><strong>4/4</strong><small>gated agent runs</small></div>
-          <div class="impact-detail"><p>실제 Claude Code가 작업 4건 모두 분석→리뷰→테스트→커밋 게이트를 따라 진행했습니다. 그중 <strong>분류가 놓친 발행 큐 변경</strong>을 찾아, 보호 경로를 추가한 뒤 같은 diff를 재현하자 LOW→HIGH로 올라가 사람 승인에서 멈췄습니다.</p><span class="impact-note">734 tests · CI on 3 OS · real-defect detection measured 5/12</span></div>
-          <span class="impact-arrow" aria-hidden="true">↗</span>
-        </a>
-
-        <a class="impact-row" href="/project-topic-thread">
-          <div class="impact-label"><span>02 / RAG · OJT</span><b>Topic Thread AI</b><small>Enterprise knowledge search</small></div>
-          <div class="impact-number"><strong>3 days</strong><small>to adopted</small></div>
-          <div class="impact-detail"><p>동작하지 않던 핵심 검색을 <strong>3일 만에 직접 구현</strong>해 이스트소프트 OJT 팀 최종 결과물로 채택됐습니다. 5개 소스·5개 문서 형식을 하나의 RAG 검색으로 묶고 사용자 권한대로만 보여 줍니다.</p><span class="impact-note">OJT 20 of 200 selected · Notion·Slack·Drive·GitHub·GitLab · PDF·DOCX·XLSX·PPTX·HWPX</span></div>
-          <span class="impact-arrow" aria-hidden="true">↗</span>
-        </a>
-
-        <a class="impact-row" href="/project-algo">
-          <div class="impact-label"><span>03 / RELIABILITY</span><b>Algo Pipeline</b><small>Automated verification</small></div>
-          <div class="impact-number"><span class="impact-before">158</span><i>→</i><strong>198</strong><small>tests</small></div>
-          <div class="impact-detail"><p><strong>+25%</strong> 검증 규모 확대. Fact Checker V2, Queue Lineage V2, publish guard와 Instagram 인증 하드닝까지 merged main에서 검증했습니다.</p><span class="impact-note">PR #1 158 passed → PR #6 198 passed · auto-publish default OFF</span></div>
-          <span class="impact-arrow" aria-hidden="true">↗</span>
-        </a>
-
-        <a class="impact-row" href="https://golden-time.vercel.app" target="_blank" rel="noopener noreferrer">
-          <div class="impact-label"><span>04 / REAL-TIME SEARCH</span><b>Golden-Time</b><small>GPS-based ER search</small></div>
-          <div class="impact-number"><strong>100km</strong><small>candidate radius</small></div>
-          <div class="impact-detail"><p><strong>현재 GPS 위치</strong>에서 100km 안에 들어오는 시도를 모두 골라 E-Gen 실시간 가용병상을 병렬 조회하고, 거리·병상·경로를 합산해 상위 10곳의 실시간 ETA를 계산합니다. 서울 기준 8개 지역 · 후보 164곳이 잡힙니다.</p><span class="impact-note">Live run: 8/8 scoped E-Gen searches · 164 candidates within 100km · top 10 Kakao ETA</span></div>
-          <span class="impact-arrow" aria-hidden="true">↗</span>
-        </a>
-
-        <a class="impact-row" href="/project-medi-matrix">
-          <div class="impact-label"><span>05 / MEDICAL AI</span><b>Medi-Matrix</b><small>Model-backed vitals</small></div>
-          <div class="impact-number"><strong>0.795</strong><small>test AUROC</small></div>
-          <div class="impact-detail"><p>공개 배포의 Vitals를 실제 <strong>PhysioNet 2019 기반 GRU</strong> 추론으로 연결하고, Production E2E에서 model provenance와 Golden-Time handoff를 검증했습니다.</p><span class="impact-note">Challenge Utility 0.345 · Vision remains synthetic/demo · clinical_use=false</span></div>
-          <span class="impact-arrow" aria-hidden="true">↗</span>
-        </a>
-
-        <a class="impact-row" href="/project-medical-insight">
-          <div class="impact-label"><span>06 / CAUSAL ANALYSIS</span><b>Medical Insight Lab</b><small>Naive → controlled</small></div>
-          <div class="impact-number"><span class="impact-before">0.78×</span><i>→</i><strong>0.65×</strong><small>PSM estimate</small></div>
-          <div class="impact-detail"><p><strong>3,713개 영상</strong>에서 “공포 제목이 조회수를 높인다”는 통념을 검증했습니다. 단순 비교부터 채널 규모·영상 나이를 통제한 PSM까지 세 설계가 모두 같은 방향을 가리켰습니다.</p><span class="impact-note">Naive 0.78× p=.033 · PSM 0.65× p=.036 · DiD +3.4% n.s.</span></div>
-          <span class="impact-arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
-    </section>
-
-    <section id="work" class="work-section paper-section" aria-labelledby="work-title">
-      <div class="section-index"><span>02</span><span>SELECTED WORK</span></div>
-      <div class="work-heading"><h2 id="work-title">다섯 개의 대표 사례,<br>하나의 엔지니어링 원칙.</h2><p>서로 다른 문제를 다루지만, 결과를 그대로 보여주는 데서 끝나지 않고 검증·보안·운영 경계를 함께 설계했습니다.</p></div>
-      <div class="work-layout">
-        <div class="project-index" role="list" aria-label="대표 프로젝트">
-          <a class="project-row is-active" role="listitem" href="/project-devorch" data-project="devorch"><span class="project-no">01</span><span class="project-copy"><strong>DevOrch</strong><small>Agent Control Plane · MCP</small><span class="project-evidence">MCP 8 tools · gated by diff SHA · 734 tests · 4/4 agent runs</span></span><span class="project-year">2026</span><span class="project-arrow" aria-hidden="true">↗</span></a>
-          <a class="project-row" role="listitem" href="/project-topic-thread" data-project="topic"><span class="project-no">02</span><span class="project-copy"><strong>Topic Thread AI</strong><small>Enterprise RAG Search · ESTsoft OJT</small><span class="project-evidence">5 sources · 5 doc formats · permission-filtered · adopted in 3 days</span></span><span class="project-year">2026</span><span class="project-arrow" aria-hidden="true">↗</span></a>
-          <a class="project-row" role="listitem" href="/project-algo" data-project="algo"><span class="project-no">03</span><span class="project-copy"><strong>Algo Pipeline</strong><small>Evidence-bound Content Agent · Reliability</small><span class="project-evidence">198 tests · Fact Checker V2 · Queue Lineage V2 · auto-publish OFF</span></span><span class="project-year">2026</span><span class="project-arrow" aria-hidden="true">↗</span></a>
-          <a class="project-row" role="listitem" href="/project-medi-matrix" data-project="medi"><span class="project-no">04</span><span class="project-copy"><strong>Medi-Matrix</strong><small>Vitals AI · Transfer Decision Support</small><span class="project-evidence">GRU AUROC .795 · Utility .345 · Production E2E · Vision demo</span></span><span class="project-year">2026</span><span class="project-arrow" aria-hidden="true">↗</span></a>
-          <a class="project-row" role="listitem" href="/project-medical-insight" data-project="insight"><span class="project-no">05</span><span class="project-copy"><strong>Medical Insight Lab</strong><small>Causal Analysis · Data Science</small><span class="project-evidence">3,713 videos · PSM 0.65× · DiD +3.4% (n.s.)</span></span><span class="project-year">2026</span><span class="project-arrow" aria-hidden="true">↗</span></a>
-        </div>
-        <aside class="project-preview project-preview-3d" aria-live="polite">
-          <div class="preview-topline"><span data-preview-status>GATED BY DIFF SHA</span><span data-preview-number>01 / 05</span></div>
-          <div class="work-scene-wrap"><canvas id="work-core" class="scene-canvas work-scene-canvas" aria-label="선택한 프로젝트를 추상화한 3D 시각화"></canvas><div class="work-scene-fallback" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="work-scene-title"><small data-scene-label>REVIEW / APPROVE</small><strong data-scene-title>DEVORCH</strong></div></div>
-          <div class="preview-footer"><div><small>QUESTION</small><p data-preview-question>AI 에이전트가 쓴 코드를, 사람이 승인하지 않으면 반영되지 않게 만들 수 있는가?</p></div><div><small>EVIDENCE</small><p data-preview-evidence>MCP 8 tools · gated by diff SHA · 734 tests · 4/4 agent runs</p></div></div>
-        </aside>
-      </div>
-    </section>
-
-    <section id="principles" class="principles-section dark-section" aria-labelledby="principles-title">
-      <div class="section-index light"><span>03</span><span>ENGINEERING PRINCIPLES</span></div>
-      <div class="principles-intro"><h2 id="principles-title">좋은 AI 시스템은<br>결과보다 <em>경계</em>가 선명합니다.</h2></div>
-      <div class="principle-list"><article><span>01</span><h3>검증할 수 없는 출력은<br>운영 결과가 아닙니다.</h3><p>LLM과 모델의 결과를 최종 답으로 취급하지 않고, 근거·형식·상태를 검사하는 계층을 둡니다.</p></article><article><span>02</span><h3>정확도 하나보다<br>문제에 맞는 지표를 봅니다.</h3><p>불균형 데이터, 하위집단, 교란변수와 실제 실패 비용을 반영해 평가 기준을 다시 설계합니다.</p></article><article><span>03</span><h3>데모와 운영의 차이를<br>코드로 명시합니다.</h3><p>인증, 입력 검증, 환경 분리, 재시도와 실패 상태까지 포함해야 서비스라고 생각합니다.</p></article></div>
-    </section>
-
-    <section id="process" class="process-section paper-section" aria-labelledby="process-title">
-      <div class="section-index"><span>04</span><span>HOW I WORK</span></div>
-      <div class="process-heading"><h2 id="process-title">문제 정의에서<br>검증된 결과까지.</h2></div>
-      <ol class="process-list"><li><span>01</span><div><strong>Define</strong><p>사용자 불편, 데이터 한계, 실패 비용을 먼저 정의합니다.</p></div></li><li><span>02</span><div><strong>Design</strong><p>입출력 계약과 상태 흐름, 예외 시나리오를 문서화합니다.</p></div></li><li><span>03</span><div><strong>Build</strong><p>핵심 가설을 확인할 수 있는 최소 단위부터 구현합니다.</p></div></li><li><span>04</span><div><strong>Verify</strong><p>테스트, 품질 게이트, 보안 점검과 적절한 지표로 확인합니다.</p></div></li><li><span>05</span><div><strong>Operate</strong><p>환경을 분리하고 한계와 다음 개선 방향까지 남깁니다.</p></div></li></ol>
-    </section>
-
-    <section id="research" class="additional-section paper-section" aria-labelledby="additional-title">
-      <div class="section-index"><span>05</span><span>RESEARCH &amp; ADDITIONAL WORK</span></div>
-      <h2 id="additional-title">Related research<br>&amp; independent products.</h2>
-      <p class="additional-intro">모델 연구, 멀티모달 시스템, 응급의료 탐색 제품을 각각의 구현 범위로 구분하면서 실제 연결 지점도 함께 보여줍니다.</p>
-      <div class="additional-list"><a href="/project-yt-growth-coach"><span>YT Growth Coach</span><small>내 쇼츠 채널(구독자 약 4천 명) 데이터로 진단·AI 자동 편집·성과 추적 · AI가 매긴 쇼츠 점수를 실제 7일 성과와 순위 상관으로 비교하는 검증 기능 구현, 표본이 쌓이는 중</small><b>PERSONAL TOOL ↗</b></a><a href="/project-imst-mamba"><span>IMST-Mamba</span><small>독립 시계열 연구 · Medi-Matrix와는 별도 연구 프로젝트로 비교·Ablation 근거를 제공</small><b>RELATED RESEARCH ↗</b></a><a href="https://golden-time.vercel.app" target="_blank" rel="noopener noreferrer"><span>Golden-Time</span><small>독립 응급의료 탐색 서비스 · Medi-Matrix의 transfer_resources_v1 자원 조건을 받아 후보 탐색/랭킹에 반영</small><b>LIVE PRODUCT ↗</b></a><a href="https://github.com/YunhuPark/EST_Mareungil_21" target="_blank" rel="noopener noreferrer"><span>마른길</span><small>팀 모델 상승전이 Recall 0.731 · 나의 기여: SafeRoute 계약, no_safe_route, fallback 정책 · 일부 Fixture 기반</small><b>TEAM PROJECT ↗</b></a></div>
-    </section>
-
-    <section class="contact-section dark-section" aria-labelledby="contact-title">
-      <div class="contact-meta"><span>AVAILABLE FOR</span><span>AI ENGINEER · LLM ENGINEER · MEDICAL AI</span></div>
-      <h2 id="contact-title">LET'S BUILD<br><em>RELIABLE AI.</em></h2>
-      <div class="contact-links"><a href="mailto:byunhu35@gmail.com">Email ↗</a><a href="https://github.com/YunhuPark" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://app.notion.com/p/AI-Engineer-Portfolio-3c4bfec501b38136a31cc143538bbe27?pvs=12" target="_blank" rel="noopener noreferrer">Notion ↗</a></div>
-      <footer class="footer-line"><span>© <span data-year>2026</span> PARK YUNHU</span><span>BUILT FOR CLARITY, EVIDENCE, AND RELIABILITY.</span></footer>
-    </section>
-  </main>
-</body>
-
+    </main>
+  </body>
 </html>
