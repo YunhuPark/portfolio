@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f0f1ed">
     <meta name="description" content="Shorts Studio의 제작 목표, 대시보드 기여, 렌더링 선택과 검증 결과를 소개합니다">
-    <title>Shorts Studio — Park Yunhu Portfolio</title>
+    <title>Shorts Studio — 박윤후 포트폴리오</title>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/projects/case-study.css">
@@ -13,23 +13,23 @@
   <body class="case-page">
     <header class="case-header">
       <nav class="case-header__inner" aria-label="상세 페이지 내비게이션">
-        <a class="case-wordmark" href="/#top">PARK YUNHU</a>
-        <a class="case-back" href="/#story">← 대표 프로젝트</a>
+        <a class="case-wordmark" href="/#top"><strong>박윤후</strong><span>AI Engineer</span></a>
+        <a class="case-back" href="/#story">← 프로젝트 목록</a>
       </nav>
     </header>
     <main class="case-main">
       <section class="case-hero" aria-labelledby="caseTitle">
         <div class="case-hero__copy">
-          <p class="case-eyebrow">03 / CASE STUDY · MULTIMODAL PIPELINE</p>
+          <p class="case-eyebrow">추가 프로젝트 / CASE STUDY · MULTIMODAL PIPELINE</p>
           <h1 id="caseTitle">Shorts Studio</h1>
           <p class="case-hero__tagline">생성에서 끝내지 않고,<br>검수 가능한 쇼츠 제작으로</p>
-          <p class="case-hero__intro">한 줄 아이디어와 스토리보드에서 이미지·음성·자막·음악을 만들고, 사람이 다듬어 9:16 영상으로 완성하는 제작 파이프라인입니다</p>
+          <p class="case-hero__intro">한 줄 아이디어와 스토리보드에서 이미지·음성·자막·음악을 만들고, 사람이 다듬어 9:16 영상으로 완성하는 제작 파이프라인입니다.</p>
         </div>
         <figure class="case-hero__visual case-hero__visual--video case-hero__visual--portrait"><video controls muted playsinline preload="metadata" poster="/assets/images/shorts-studio-storyboard.webp" aria-label="Shorts Studio 렌더 영상"><source src="/assets/media/shorts-studio-demo.mp4" type="video/mp4"></video></figure>
       </section>
 
       <dl class="case-meta" aria-label="프로젝트 개요">
-        <div class="case-meta__item"><dt>ROLE</dt><dd>Phase 1a 로컬 대시보드<br>단독 구현 기록</dd></div>
+        <div class="case-meta__item"><dt>ROLE</dt><dd>Phase 1a 로컬 대시보드<br>단독 구현</dd></div>
         <div class="case-meta__item"><dt>PIPELINE</dt><dd>스토리보드 · 이미지 · 음성<br>자막 · 음악 · 렌더</dd></div>
         <div class="case-meta__item"><dt>STACK</dt><dd>FastAPI · Next.js<br>FFmpeg · Pillow</dd></div>
       </dl>
@@ -38,47 +38,46 @@
         <section class="case-box" aria-labelledby="goalTitle">
           <span class="case-box__index">01 / PROJECT GOAL</span>
           <h2 id="goalTitle">아이디어에서 세로 영상까지</h2>
-          <p>스토리보드, 생성 이미지, 보이스오버, 자막, 음악이 따로 놀지 않도록 한 파이프라인과 편집 대시보드로 연결했습니다</p>
-          <p>목표는 한 번의 생성으로 완벽한 결과를 약속하는 것이 아니라, 장면별로 확인하고 고쳐 최종 영상을 만들 수 있게 하는 것입니다</p>
+          <p>스토리보드, 생성 이미지, 보이스오버, 자막, 음악이 따로 놀지 않도록 한 파이프라인과 편집 대시보드로 연결했습니다.</p>
+          <p>목표는 한 번의 생성으로 완벽한 결과를 약속하는 것이 아니라, 장면별로 확인하고 고쳐 최종 영상을 만들 수 있게 하는 것입니다.</p>
         </section>
         <section class="case-box" aria-labelledby="roleTitle">
           <span class="case-box__index">02 / ROLE &amp; CONTRIBUTION</span>
           <h2 id="roleTitle">로컬 대시보드를 직접 구현</h2>
-          <p>Phase 1a 계획 기록은 FastAPI와 Next.js로 로컬 대시보드를 혼자 만들었다고 명시합니다</p>
+          <p>FastAPI와 Next.js로 로컬 대시보드를 혼자 만들었습니다.</p>
           <ul>
-            <li>스토리보드 편집과 생성 작업 상태를 한 화면에서 확인</li>
-            <li>이미지 재생성, 음성 검토, 최종 미리보기 단계를 연결</li>
-            <li>렌더링 결과를 CLI와 비교해 회귀 여부를 점검</li>
+            <li>스토리보드 편집과 생성 작업 상태를 한 화면에서 확인하게 했습니다.</li>
+            <li>이미지 재생성, 음성 검토, 최종 미리보기 단계를 연결했습니다.</li>
+            <li>렌더링 결과를 CLI와 비교해 회귀 여부를 점검했습니다.</li>
           </ul>
         </section>
         <section class="case-box case-box--wide" aria-labelledby="whyTitle">
           <span class="case-box__index">03 / PROBLEM SOLVING · WHY</span>
           <h2 id="whyTitle">품질 문제를 숨기지 않고 검수 지점으로 바꾸다</h2>
-          <p>프로토타입에서 얼굴 일관성, 자막 분절, 목소리 차이와 카메라 흔들림이 드러났습니다 그래서 전부 자동화하기보다 사용자가 확인하고 재생성할 수 있는 단계를 파이프라인 안에 두었습니다</p>
+          <p>프로토타입에서 얼굴 일관성, 자막 분절, 목소리 차이와 카메라 흔들림이 드러났습니다. 그래서 전부 자동화하기보다 사용자가 확인하고 재생성할 수 있는 단계를 파이프라인 안에 두었습니다.</p>
           <div class="case-decision-grid">
             <article class="case-decision">
               <span class="case-decision__metric">0.073px → 0.0007px</span>
               <h3>검증된 렌더러를 유지한 이유</h3>
-              <p>이미 동작하던 FFmpeg·Pillow 조합에서 서브픽셀 카메라 이동을 측정해 흔들림을 낮췄습니다 MoviePy·editly는 필요한 기능을 대체하지 못했고, Remotion은 라이선스 불확실성이 있어 전환 이득이 작다고 판단했습니다</p>
+              <p>이미 동작하던 FFmpeg·Pillow 조합에서 서브픽셀 카메라 이동을 측정해 흔들림을 낮췄습니다. MoviePy·editly는 필요한 기능을 대체하지 못했고, Remotion은 라이선스 불확실성이 있어 전환 이득이 작다고 판단했습니다.</p>
             </article>
             <article class="case-decision">
               <span class="case-decision__metric">사람의 검수 포함</span>
               <h3>얼굴 점수만으로 판정하지 않기</h3>
-              <p>기준 이미지를 활용해 정면 컷을 비교했지만, 옆·뒷모습은 자동 점수가 낮아질 수 있습니다 점수는 검토를 돕는 신호로 두고 스토리보드·음성·이미지 재생성·최종 미리보기에 사람의 판단을 남겼습니다</p>
+              <p>기준 이미지를 활용해 정면 컷을 비교했지만, 옆·뒷모습은 자동 점수가 낮아질 수 있습니다. 점수는 검토를 돕는 신호로 두고 스토리보드·음성·이미지 재생성·최종 미리보기에 사람의 판단을 남겼습니다.</p>
             </article>
           </div>
         </section>
         <section class="case-box case-box--wide" aria-labelledby="resultTitle">
           <span class="case-box__index">04 / OUTCOME &amp; RETROSPECTIVE</span>
-          <h2 id="resultTitle">자동화 범위와 검증 범위를 함께 공개</h2>
-          <div class="case-result-tags" aria-label="확인된 결과"><span>단위 테스트 254개</span><span>Playwright 20개</span><span>정면 얼굴 8컷 비교</span></div>
-          <p>얼굴 비교 결과는 정면 8컷 기준 0.44–0.86이었습니다 측면·후면은 자동 검사만으로 결론 내리기 어려워 시각 검수가 필요합니다</p>
-          <p class="case-reflection">생성 결과를 곧바로 완성본으로 간주하지 않고, 사람이 확인할 수 있는 검수 단계를 제품 흐름에 포함했습니다</p>
-          <p class="case-note">공개 테스트 기록에서 유료 이미지 생성의 전체 end-to-end 호출은 검증 범위에 포함되지 않았습니다</p>
+          <h2 id="resultTitle">검수 단계를 남긴 제작 파이프라인</h2>
+          <p>단위 테스트 254개와 Playwright 20개로 제작 흐름을 확인했습니다. 얼굴 비교 결과는 정면 8컷 기준 0.44–0.86이었고, 측면·후면은 자동 검사만으로 결론 내리기 어려워 시각 검수가 필요합니다.</p>
+          <p class="case-reflection">생성 결과를 곧바로 완성본으로 간주하지 않고, 사람이 확인할 수 있는 검수 단계를 제품 흐름에 포함했습니다.</p>
+          <p class="case-note">유료 이미지 생성의 전체 end-to-end 호출은 아직 검증 범위에 넣지 않았습니다. 다음 단계로 비용 상한을 둔 실호출 검증을 계획하고 있습니다.</p>
         </section>
       </div>
       <footer class="case-footer">
-        <p>렌더링 결정과 테스트 범위는 저장소 문서에서 확인할 수 있습니다</p>
+        <p>렌더링 결정과 테스트 범위는 저장소에서 확인할 수 있습니다.</p>
         <div class="case-footer__links"><a href="https://github.com/YunhuPark/shorts-studio" target="_blank" rel="noreferrer">GitHub에서 코드와 구현 보기 ↗</a></div>
       </footer>
     </main>
