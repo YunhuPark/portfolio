@@ -4,7 +4,7 @@
  */
 
 // 눈: 중심, 안구 반지름, 눈꺼풀이 열린 폭의 절반, 눈꼬리 기울기
-export const EYE = { x: 0.300, y: 0.0, z: 0.545, r: 0.235, half: 0.195, slant: 0.06 };
+export const EYE = { x: 0.318, y: 0.0, z: 0.545, r: 0.235, half: 0.182, slant: 0.075 };
 // 노트북: 경첩 위치, 화면이 뒤로 젖혀진 각도, 뚜껑과 화면의 크기
 export const LAPTOP = { hinge: [0, -3.02, 0.98], tilt: 0.14, w: 2.16, h: 1.40, depth: 1.36, bezel: 0.055 };
 export const LIGHT = normalize3([0.52, 0.62, 0.72]);
@@ -52,26 +52,34 @@ function sculpt() {
   };
 
   // 얼굴은 인형처럼 단순하게: 큰 덩어리 몇 개만 부드럽게 잇고 잔주름은 만들지 않음
-  const head = (x, y, z) => {
-    const s = abs(x);
+  const SLIM = [1.0, 1.03, 1.065, 1.09, 1.125, 1.175, 1.235, 1.27, 1.25, 1.15]; // y = -0.10부터 0.10 간격으로 좁히는 정도
+  const slim = y => {
+    const at = min(SLIM.length - 1.001, max(0, (-0.10 - y) / 0.10)), i = Math.floor(at), f = at - i;
+    const [a, b, c, e] = [-1, 0, 1, 2].map(k => SLIM[min(SLIM.length - 1, max(0, i + k))]);
+    return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - e + f * (3 * (b - c) + e - a)));
+  };
+  const head = (x0, y, z) => {
+    // 눈 아래부터 턱까지 서서히 좁혀 날렵한 얼굴선을 만듦 (목은 그대로)
+    const x = x0 * slim(y), s = abs(x);
     let d = egg(x, y, z, 0, 0.24, -0.10, 0.82, 0.92, 0.92);
     d = smin(d, egg(x, y, z, 0, -0.30, 0.13, 0.665, 0.62, 0.66), 0.36);
-    d = smin(d, ball(s, y, z, 0.24, -0.56, 0.22, 0.27), 0.30);
-    d = smin(d, egg(x, y, z, 0, -0.80, 0.36, 0.21, 0.17, 0.20), 0.32);
-    d = smin(d, ball(s, y, z, 0.35, -0.30, 0.47, 0.27), 0.28);
+    d = smin(d, ball(s, y, z, 0.25, -0.54, 0.20, 0.255), 0.28);
+    d = smin(d, egg(x, y, z, 0, -0.825, 0.40, 0.190, 0.165, 0.19), 0.27);
+    d = smin(d, ball(s, y, z, 0.36, -0.24, 0.47, 0.25), 0.28);
     // 얕은 눈자리와 안구를 덮은 눈꺼풀. 눈이 열린 모양은 avatar.js의 셰이더가 그림
     d = smax(d, -egg(s, y, z, EYE.x + 0.01, EYE.y + 0.01, 0.94, 0.27, 0.15, 0.175), 0.18);
     d = smin(d, egg(s, y, z, EYE.x, EYE.y, EYE.z, EYE.r + 0.03, EYE.r - 0.015, EYE.r + 0.010), 0.10);
-    // 작고 둥근 코
-    d = smin(d, rod(x, y, z, [0, 0.02, 0.745], [0, -0.24, 0.835], 0.030, 0.052), 0.18);
-    d = smin(d, egg(x, y, z, 0, -0.285, 0.850, 0.080, 0.066, 0.076), 0.08);
-    d = smin(d, ball(s, y, z, 0.070, -0.305, 0.805, 0.042), 0.06);
-    // 입술
-    d = smin(d, rod(s, y, z, [0, -0.630, 0.728], [0.110, -0.612, 0.690], 0.042, 0.022), 0.09);
-    d = smin(d, rod(s, y, z, [0.022, -0.562, 0.744], [0.115, -0.578, 0.696], 0.028, 0.016), 0.08);
+    // 코: 낮은 콧대, 둥근 코끝, 양옆 콧방울
+    d = smin(d, rod(x, y, z, [0, 0.02, 0.785], [0, -0.205, 0.858], 0.026, 0.042), 0.14);
+    d = smin(d, egg(x, y, z, 0, -0.246, 0.874, 0.070, 0.060, 0.066), 0.075);
+    d = smin(d, egg(s, y, z, 0.074, -0.264, 0.838, 0.038, 0.037, 0.046), 0.045);
+    // 입술: 코 바로 아래의 작고 도톰한 입. 산 모양 윗입술과 가운데가 볼록한 아랫입술
+    const upper = smin(egg(s, y, z, 0.050, -0.533, 0.708, 0.105, 0.036, 0.064), egg(s, y, z, 0.160, -0.552, 0.676, 0.080, 0.020, 0.052), 0.04);
+    const lower = egg(x, y, z, 0, -0.612, 0.676, 0.178, 0.046, 0.066);
+    d = smin(d, smin(upper, lower, 0.010), 0.045);
     // 귀 (헤드폰에 가려짐)
     d = smin(d, egg(s, y, z, 0.835, -0.05, -0.06, 0.070, 0.190, 0.120), 0.07);
-    return smin(d, rod(x, y, z, [0, -0.66, -0.14], [0, -1.80, -0.20], 0.370, 0.430), 0.14);
+    return smin(d, rod(x0, y, z, [0, -0.66, -0.17], [0, -1.80, -0.20], 0.325, 0.400), 0.07);
   };
 
   // 가운데 가르마에서 양옆으로 둥글게 떨어지는 머리. 좌우를 조금 다르게 해서 자연스럽게
@@ -86,7 +94,7 @@ function sculpt() {
   const hair = (x, y, z) => {
     const s = abs(x);
     let d = egg(x, y, z, 0, 0.30, -0.16, 0.90, 0.875, 0.97);
-    d = smax(d, -egg(x, y, z, 0, -0.34, 0.86, 0.74, 1.145, 0.80), 0.05); // 얼굴
+    d = smax(d, -egg(x, y, z, 0, -0.34, 0.86, 0.74, 1.145, 0.80), 0.10); // 얼굴
     d = smax(d, -egg(s, y, z, 0.93, -0.27, 0.06, 0.32, 0.42, 0.27), 0.05); // 귀 주변
     d = smax(d, -(y + 0.44 - 0.25 * z), 0.10);
     if (d < 0.6) for (const f of locks) d = smin(d, f(x, y, z, d + 0.13), 0.13);
@@ -136,17 +144,8 @@ function sculpt() {
   };
   const pads = (x, y, z) => cup(x, y, z, 0.905, 0.085, 0.300);
 
-  const hands = (x, y, z) => {
-    const s = abs(x);
-    let d = rod(s, y, z, [1.28, -3.34, 1.45], [1.22, -3.25, 1.80], 0.125, 0.135);
-    d = smin(d, egg(s, y, z, 1.19, -3.235, 1.90, 0.150, 0.115, 0.20), 0.10);
-    for (let i = 0; i < 4; i++) { // 받침 아래를 감싼 손가락
-      const fz = 1.76 + i * 0.125;
-      d = smin(d, rod(s, y, z, [1.16, -3.235, fz], [0.93 + 0.02 * abs(i - 1.4), -3.180, fz + 0.02], 0.066, 0.056), 0.022);
-    }
-    d = smin(d, rod(s, y, z, [1.215, -3.17, 1.80], [1.165, -3.02, 1.97], 0.070, 0.062), 0.07);
-    return smin(d, rod(s, y, z, [1.165, -3.02, 1.97], [1.045, -2.965, 2.06], 0.060, 0.052), 0.03);
-  };
+  // 손은 avatar-body.bin에서 옴. 여기서는 노트북에 엄지 그림자를 구울 때만 씀
+  const hands = (x, y, z) => rod(abs(x), y, z, [1.34, -2.96, 1.58], [0.96, -2.945, 1.82], 0.075, 0.062);
   // 모서리를 둥글린 얇은 판
   const slab = (u, v, t, hu, hv, ht, corner) => {
     const qu = abs(u) - hu + corner, qv = abs(v) - hv + corner;
@@ -160,16 +159,20 @@ function sculpt() {
     return slab(x, dy * tc - dz * ts - LAPTOP.h / 2, dy * ts + dz * tc, LAPTOP.w / 2, LAPTOP.h / 2, 0.024, 0.09);
   };
 
-  const browLine = lock([0.130, 0.262, 0.795], [0.34, 0.345, 0.842], [0.530, 0.268, 0.715], 0.040, 0.050, 0.024, 12);
+  const browLine = lock([0.140, 0.284, 0.795], [0.35, 0.345, 0.842], [0.530, 0.268, 0.715], 0.040, 0.050, 0.024, 12);
   const brows = (x, y, z) => {
     const s = abs(x);
     return browLine(s, y, z);
   };
-  return { head, hair, jacket, knit, phones, pads, brows, hands, base, lid };
+  const collar = (x, y0, z) => {
+    const c = cos(0.22), n = sin(0.22), hy = (y0 + 1.33) * c + (z + 0.17) * n, hz = (z + 0.17) * c - (y0 + 1.33) * n;
+    return slab(sqrt(x * x + (hz * 0.96) ** 2) - (0.475 - hy * 0.16), hy + 0.06, 0, 0.088, 0.295, 1, 0.085);
+  };
+  return { head, hair, jacket, knit, collar, phones, pads, brows, hands, base, lid };
 }
 
 // SDF → 메시 (surface nets). 표면 근처 블록만 계산해서 빠르게 끝냄
-function toMesh(sdf, lo, hi, cell, occluder) {
+function toMesh(sdf, lo, hi, cell, occluder, soften = 0) {
   const B = 4;
   const n = lo.map((v, i) => Math.ceil((hi[i] - v) / cell / B) * B + 1);
   const [nx, ny, nz] = n, sx = 1, sy = nx, sz = nx * ny;
@@ -227,6 +230,15 @@ function toMesh(sdf, lo, hi, cell, occluder) {
     }
     out.set([x, y, z, gx, gy, gz, Math.exp(-ao * 1.25), Math.max(0, sh)], v * 8);
   }
+  // 가닥 이음매가 가로줄로 비치지 않게 법선을 이웃과 고르게 섞음
+  for (let pass = 0; pass < soften; pass++) {
+    const sum = new Float32Array(count * 3);
+    for (let i = 0; i < index.length; i += 3) for (let c = 0; c < 3; c++) {
+      const n = out[index[i] * 8 + 3 + c] + out[index[i + 1] * 8 + 3 + c] + out[index[i + 2] * 8 + 3 + c];
+      sum[index[i] * 3 + c] += n; sum[index[i + 1] * 3 + c] += n; sum[index[i + 2] * 3 + c] += n;
+    }
+    for (let v = 0; v < count; v++) out.set(normalize3([sum[v * 3], sum[v * 3 + 1], sum[v * 3 + 2]]), v * 8 + 3);
+  }
   return { verts: out, index: new Uint32Array(index) };
 }
 
@@ -241,15 +253,13 @@ export function build() {
     return d;
   };
   return {
-    jacket: toMesh(form.jacket, [-2.2, -5.4, -1.3], [2.2, -0.9, 1.8], 0.050, everything),
-    knit: toMesh(form.knit, [-1.65, -5.4, -1.3], [1.65, -0.8, 1.8], 0.044, everything),
+    collar: toMesh(form.collar, [-0.75, -1.95, -1.0], [0.75, -0.8, 0.65], 0.040, everything),
     phones: toMesh(form.phones, [-1.25, -0.45, -0.5], [1.25, 1.65, 0.5], 0.030, everything),
     pads: toMesh(form.pads, [-1.1, -0.45, -0.5], [1.1, 0.4, 0.5], 0.034, everything),
-    hands: toMesh(form.hands, [-1.5, -3.6, 1.3], [1.5, -2.8, 2.35], 0.024, everything),
     base: toMesh(form.base, [-1.2, -3.2, 0.9], [1.2, -2.9, 2.45], 0.034, everything),
     lid: toMesh(form.lid, [-1.2, -3.15, 0.65], [1.2, -1.5, 1.1], 0.032, everything),
-    head: toMesh(form.head, [-1.15, -1.85, -1.15], [1.15, 1.25, 1.15], 0.027, everything),
-    hair: toMesh(form.hair, [-1.25, -0.75, -1.3], [1.25, 1.5, 1.2], 0.029, everything),
+    head: toMesh(form.head, [-1.15, -1.85, -1.15], [1.15, 1.25, 1.15], 0.022, everything),
+    hair: toMesh(form.hair, [-1.25, -0.75, -1.3], [1.25, 1.5, 1.2], 0.022, everything, 5),
     brows: toMesh(form.brows, [-0.7, 0.12, 0.5], [0.7, 0.45, 1.0], 0.018, everything)
   };
 }

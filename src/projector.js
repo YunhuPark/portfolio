@@ -43,7 +43,7 @@ function project(gl) {
   let hovering = false, resting = 0;
   slides.forEach(slide => {
     const media = slide.querySelector('.featured-card__media');
-    const label = '사례 보기 →';
+    const label = '사례 자세히 보기 →';
     media.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse') return;
       const box = stage.getBoundingClientRect();
@@ -95,6 +95,8 @@ function project(gl) {
 
   let current = -1, previous = 0, changed = -9, clock = 0, last = 0, raf = 0, onScreen = false, layout = null, power = 0;
   let quality = 1, slow = 0.016, frames = 0;
+  // 빛줄기는 부드러워서 작게 그려 늘려도 티가 안 남. 프로젝터만 또렷하게 그려 휴대폰에서도 깨지지 않게 함
+  const haze = { texture: gl.createTexture(), buffer: gl.createFramebuffer(), w: 0, h: 0 };
   const pointer = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
 
   function measure() {
@@ -105,8 +107,16 @@ function project(gl) {
     let x = 0, y = 0;
     for (let node = media; node && node !== stage; node = node.offsetParent) { x += node.offsetLeft; y += node.offsetTop; }
     layout = { w: box.width, h: box.height, x, y, sw: media.offsetWidth, sh: media.offsetHeight, px: px('--unit-x') * box.width, py: px('--unit-y') * box.height, size: parseFloat(css.getPropertyValue('--unit-size')) };
-    const ratio = Math.min(devicePixelRatio || 1, 1.5) * quality;
+    const ratio = Math.min(devicePixelRatio || 1, 2) * Math.max(quality, 0.7);
     beam.width = Math.round(box.width * ratio); beam.height = Math.round(box.height * ratio);
+    const soft = (box.width < 768 ? 0.6 : 0.75) * quality;
+    haze.w = Math.max(1, Math.round(box.width * soft)); haze.h = Math.max(1, Math.round(box.height * soft));
+    gl.bindTexture(gl.TEXTURE_2D, haze.texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, haze.w, haze.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, haze.buffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, haze.texture, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   // 고정 구간: 앞부분은 켜지는 시간, 나머지를 슬라이드가 나눠 가짐
   const trackLength = () => section.offsetHeight - layout.h;
@@ -133,21 +143,32 @@ function project(gl) {
   }
 
   function draw() {
-    const { w, h, x, y, sw, sh, px, py, size } = layout, k = beam.width / w;
+    const { w, h, x, y, sw, sh, px, py, size } = layout;
     const since = clock - changed;
     // 장면이 바뀔 때 셔터가 닫혔다 열리듯 빛이 끊김
     const shutter = since < 0.10 ? 1 - since / 0.10 : Math.min(1, (since - 0.10) / 0.45);
     const flicker = 1 - 0.035 * Math.sin(clock * 47) * Math.sin(clock * 13.7);
-    gl.viewport(0, 0, beam.width, beam.height);
     gl.useProgram(program);
-    gl.uniform2f(uniforms.uRes, beam.width, beam.height);
-    gl.uniform4f(uniforms.uScreen, x * k, (h - y - sh) * k, sw * k, sh * k);
-    gl.uniform3f(uniforms.uUnit, px * k, (h - py) * k, size * k);
     gl.uniform4f(uniforms.uLight, power * (0.15 + 0.85 * shutter) * flicker, clock, tilt.x, tilt.y);
     gl.uniform1i(uniforms.uSlide, 0);
+    gl.uniform1i(uniforms.uHaze, 1);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, textures[since < 0.10 ? previous : Math.max(current, 0)]);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const pass = (target, width, height, final) => {
+      const k = width / w;
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, final ? haze.texture : null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      gl.viewport(0, 0, width, height);
+      gl.uniform1f(uniforms.uFinal, final);
+      gl.uniform2f(uniforms.uRes, width, height);
+      gl.uniform4f(uniforms.uScreen, x * k, (h - y - sh) * k, sw * k, sh * k);
+      gl.uniform3f(uniforms.uUnit, px * k, (h - py) * k, size * k);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.activeTexture(gl.TEXTURE0);
+    };
+    pass(haze.buffer, haze.w, haze.h, 0);
+    pass(null, beam.width, beam.height, 1);
     stage.style.setProperty('--power', power.toFixed(3));
   }
 
@@ -161,11 +182,12 @@ function project(gl) {
     power += (lit * (hovering ? 1.02 : 1) - power) * (1 - Math.exp(-dt * (lit ? 3.2 : 6)));
     tilt.x += (pointer.x - tilt.x) * (1 - Math.exp(-dt * 4));
     tilt.y += (pointer.y - tilt.y) * (1 - Math.exp(-dt * 4));
-    draw();
+    // 해상도를 바꾸면 캔버스가 지워지므로 그리기 전에 바꿈
     if (++frames > 20 && raw < 0.25) {
       slow = slow * 0.94 + raw * 0.06;
       if (slow > 0.036 && quality > 0.45) { quality *= 0.75; slow = 0.016; frames = 0; measure(); }
     }
+    draw();
     loop();
   }
   function loop() { if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame); }
@@ -173,7 +195,7 @@ function project(gl) {
 
   measure();
   show(0);
-  new ResizeObserver(measure).observe(stage);
+  new ResizeObserver(() => { measure(); if (onScreen) draw(); }).observe(stage);
   new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     section.classList.toggle('is-on-screen', onScreen);
@@ -191,7 +213,7 @@ layout(location=0) in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
   const fragment = `#version 300 es
 precision highp float;
 uniform vec2 uRes; uniform vec4 uScreen; uniform vec3 uUnit; uniform vec4 uLight; // 밝기, 시간, 커서 x, y
-uniform sampler2D uSlide; out vec4 o;
+uniform sampler2D uSlide, uHaze; uniform float uFinal; out vec4 o;
 float sat(float x){ return clamp(x,0.,1.); }
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -240,10 +262,21 @@ void main(){
   vec2 px=gl_FragCoord.xy; float power=uLight.x, time=uLight.y;
   vec3 mean=lin(texture(uSlide,vec2(.25,.6)).rgb)+lin(texture(uSlide,vec2(.75,.6)).rgb)+lin(texture(uSlide,vec2(.5,.25)).rgb); mean/=3.;
   mean=mix(mean,vec3(dot(mean,vec3(.33))),.15)+.05;
+  float u=uUnit.z;
+  vec2 inside=(px-uScreen.xy)/uScreen.zw;
+  if(uFinal>.5){
+    float on=step(0.,inside.x)*step(inside.x,1.)*step(0.,inside.y)*step(inside.y,1.);
+    vec3 c=texture(uHaze,px/uRes).rgb*mix(1.,.26,on);           // 상영 화면 위에서는 옅게
+    c=max(c+(hash(px+time)-.5)/255.*2.,0.);
+    o=vec4(c,max(c.r,max(c.g,c.b)));                            // 알파를 빛 세기에 맞춤 (0이면 일부 휴대폰 브라우저가 빛을 지움)
+    vec2 uv=(px-uUnit.xy)/u;
+    if(abs(uv.x)<1.5&&abs(uv.y)<1.1){ vec4 m=machine(uv,mean*vec3(.42,.45,.48),power,uLight.zw); o=mix(o,vec4(m.rgb,1.),m.a); }
+    return;
+  }
   // 렌즈가 놓인 자리
-  float u=uUnit.z; vec2 lens=uUnit.xy+vec2(-.16,.40)*u;
+  vec2 lens=uUnit.xy+vec2(-.16,.40)*u;
   // 화면의 각 점으로 가는 광선이 이 픽셀을 지나는지 거리별로 더함
-  vec3 beam=vec3(0.); const int N=22; float jitter=hash(px+fract(time));
+  vec3 beam=vec3(0.); const int N=20; float jitter=hash(px+fract(time));
   for(int i=0;i<N;i++){
     float s=(float(i)+jitter)/float(N); s=.03+.97*s*s;
     vec2 q=(lens+(px-lens)/s-uScreen.xy)/uScreen.zw;
@@ -252,26 +285,20 @@ void main(){
     float smoke=.55+.9*noise(px/u*1.6+vec2(time*.10,-time*.05)+s*7.)*noise(px/u*3.7-vec2(time*.07,time*.09)+s*3.);
     beam+=lin(texture(uSlide,q).rgb)*in1*smoke*(.35+.18/(s+.10));
   }
-  beam*=power*1.25/float(N);
-  vec2 inside=(px-uScreen.xy)/uScreen.zw;
-  float on=step(0.,inside.x)*step(inside.x,1.)*step(0.,inside.y)*step(inside.y,1.);
-  beam*=1.-.93*on;                                          // 상영 화면 위에서는 옅게
+  beam*=power*.62/float(N);                                    // 영상보다 앞서지 않게 은은하게
   // 빛 속에 떠다니는 먼지
   float bright=dot(beam,vec3(.4));
   for(int i=0;i<3;i++){
     float z=float(i), cell=u*(.20+.11*z); vec2 g=px/cell+vec2(time*(.05+.03*z),-time*(.035+.02*z))+z*17.; vec2 id=floor(g);
     vec2 at=vec2(hash(id),hash(id+7.7))*.8+.1; float tw=.5+.5*sin(time*(.6+hash(id+3.))+hash(id)*40.);
-    beam+=mean*smoothstep(.045,.0,length(fract(g)-at))*step(.55,hash(id+1.3))*tw*bright*5.;
+    beam+=mean*smoothstep(.045,.0,length(fract(g)-at))*step(.72,hash(id+1.3))*tw*bright*4.;
   }
   // 화면에서 벽으로 번지는 빛
   vec2 away=max(max(uScreen.xy-px,px-uScreen.xy-uScreen.zw),0.)/uScreen.w;
-  vec3 glow=mean*power*(.030*exp(-dot(away,away)*14.)+.007*exp(-length(away)*2.))*(1.-on);
+  vec3 glow=mean*power*(.018*exp(-dot(away,away)*14.)+.003*exp(-length(away)*2.));
   // 렌즈 불빛
   float ld=length(px-lens)/u; glow+=mean*power*(.030/(ld*ld*3.+.05));
-  vec3 c=sqrt(max(beam+glow,0.))*.98; c+=(hash(px+time)-.5)/255.*2.;
-  o=vec4(max(c,0.),0.);                                          // 알파 0 = 배경에 빛만 더함
-  vec2 uv=(px-uUnit.xy)/u;
-  if(abs(uv.x)<1.5&&abs(uv.y)<1.1){ vec4 m=machine(uv,mean*vec3(.80,.86,.92),power,uLight.zw); o=mix(o,vec4(m.rgb,1.),m.a); }
+  o=vec4(sqrt(max(beam+glow,0.))*.98,1.);
 }`;
   const program = gl.createProgram();
   for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {

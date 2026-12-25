@@ -29,74 +29,46 @@
     <main class="case-main">
       <section class="case-hero" aria-labelledby="caseTitle">
         <div class="case-hero__copy">
-          <p class="case-eyebrow">관련 연구 / TIME-SERIES ML</p>
+          <p class="case-eyebrow">관련 연구</p>
           <h1 id="caseTitle">IMST-Mamba</h1>
           <p class="case-hero__tagline">빈칸을 채우는 대신<br>왜 비었는지 읽기</p>
-          <p class="case-hero__intro">중환자실 기록에는 빈칸이 많습니다. 이 빈칸을 숫자로 메우는 대신, 언제부터 측정하지 않았는지를 정보로 써서 패혈증을 미리 예측한 개인 연구입니다.</p>
+          <p class="case-hero__intro">중환자실 기록의 빈칸을 숫자로 메우지 않고, 얼마나 오래 재지 않았는지를 읽어 패혈증을 예측한 개인 연구입니다.</p>
+          <div class="case-links"><a class="go" href="https://github.com/YunhuPark/IMST-Mamba" target="_blank" rel="noreferrer">GitHub에서 보기</a></div>
         </div>
         <figure class="case-hero__visual case-hero__visual--demo"><img src="/assets/images/imst-mamba.webp" alt="전체 환자에서는 Transformer 0.852, IMST-Mamba 0.779이고 오래 입원한 환자에서는 Transformer 0.812, IMST-Mamba 0.851인 막대그래프"></figure>
       </section>
 
       <dl class="case-meta" aria-label="프로젝트 개요">
-        <div class="case-meta__item"><dt>역할</dt><dd>개인 연구<br>모델 설계 · 실험 · 평가</dd></div>
         <div class="case-meta__item"><dt>기술</dt><dd>PyTorch · Mamba</dd></div>
-        <div class="case-meta__item"><dt>데이터</dt><dd>PhysioNet 2019<br>중환자실 공개 데이터</dd></div>
+        <div class="case-meta__item"><dt>데이터</dt><dd>PhysioNet 2019 중환자실 공개 데이터</dd></div>
       </dl>
 
-      <div class="case-story-grid">
-        <section class="case-box" aria-labelledby="goalTitle">
-          <span class="case-box__index">01 / 문제</span>
-          <h2 id="goalTitle">빈칸도 이유가 있다</h2>
-          <p>중환자실에서는 환자 상태가 걱정될수록 더 자주 측정합니다. 그래서 측정하지 않은 시간에도 정보가 담겨 있습니다.</p>
-          <p>빈칸을 평균 같은 숫자로 메워 버리면, 왜 지금 쟀는지와 얼마나 오래 재지 않았는지를 잃게 됩니다.</p>
-        </section>
-        <section class="case-box" aria-labelledby="roleTitle">
-          <span class="case-box__index">02 / 접근 방법</span>
-          <h2 id="roleTitle">빈칸을 세 가지로 나누기</h2>
-          <ul>
-            <li><strong>한 번도 재지 않음</strong>: 처음부터 기록이 없는 값</li>
-            <li><strong>최근에 잼</strong>: 아직 믿을 만한 값</li>
-            <li><strong>잰 지 오래됨</strong>: 지금과 다를 수 있는 값</li>
-          </ul>
-          <p>측정값과 함께 이 상태와 지난 시간을 모델에 넣고, 오래된 값일수록 영향이 줄어들게 했습니다.</p>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="resultTitle">
-          <span class="case-box__index">03 / 결과</span>
-          <h2 id="resultTitle">전체에서는 졌고, 오래 입원한 환자에서는 이겼다</h2>
-          <p>전체 환자에서는 Transformer가 더 정확했습니다(AUROC 0.8517 대 0.7791). 반대로 오래 입원한 환자에서는 IMST-Mamba가 더 정확했습니다(0.8514 대 0.8122). 그래서 더 좋은 모델이라고 말하지 않고, 특정 환자에서의 가능성으로만 정리했습니다.</p>
-          <div class="case-decision-grid">
-            <article class="case-decision">
-              <span class="case-decision__metric">−0.121</span>
-              <h3>지난 시간 정보를 뺐을 때</h3>
-              <p>마지막으로 잰 뒤 지난 시간을 빼자 AUROC가 0.121 떨어졌습니다. 가장 큰 도움을 준 정보였습니다.</p>
-            </article>
-            <article class="case-decision">
-              <span class="case-decision__metric">−0.039 / +0.001</span>
-              <h3>나머지 두 정보를 뺐을 때</h3>
-              <p>쟀는지 여부를 빼면 0.039 떨어졌고, 측정 간격을 빼면 거의 그대로였습니다. 세 정보가 모두 도움이 됐다고 뭉뚱그리지 않았습니다.</p>
-            </article>
-          </div>
-          <div class="case-shots">
-            <figure><a href="/assets/images/imst-subgroup.webp" target="_blank" rel="noreferrer"><img src="/assets/images/imst-subgroup.webp" width="1399" height="796" loading="lazy" decoding="async" alt="환자 그룹별 AUROC 막대그래프. 전체와 대부분의 그룹에서 Transformer가 높고, 오래 입원한 환자에서만 IMST-Mamba가 더 높음"></a><figcaption>환자 그룹별 정확도. 누르면 크게 볼 수 있습니다</figcaption></figure>
-            <figure><a href="/assets/images/imst-ablation.webp" target="_blank" rel="noreferrer"><img src="/assets/images/imst-ablation.webp" width="1400" height="685" loading="lazy" decoding="async" alt="정보를 하나씩 뺐을 때의 AUROC 막대그래프. 지난 시간을 빼면 0.121, 측정 여부를 빼면 0.039 떨어지고 측정 간격을 빼면 0.001 오름"></a><figcaption>정보를 하나씩 뺐을 때의 변화. 누르면 크게 볼 수 있습니다</figcaption></figure>
-          </div>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="whyTitle">
-          <span class="case-box__index">04 / 문제 해결</span>
-          <h2 id="whyTitle">믿기 어려운 숫자는 싣지 않기</h2>
-          <p>짧게 입원한 환자의 결과에서 네 모델의 점수가 다른 항목과 똑같이 적혀 있는 것을 발견했습니다. 옮겨 적는 과정의 오류일 수 있어, 다시 실행해 확인할 때까지 그래프와 글에서 모두 뺐습니다.</p>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="limitTitle">
-          <span class="case-box__index">05 / 한계</span>
-          <h2 id="limitTitle">아직 병원에서 쓸 수 있는 모델은 아니다</h2>
-          <p>공개 데이터 하나로만 확인한 연구입니다. 다른 병원의 데이터로 검증하지 않았고, 점수만으로 실제 치료에 도움이 된다고 말할 수 없습니다.</p>
-          <p class="case-reflection">전체 평균 하나보다 어떤 환자에게 도움이 되는지를 함께 봐야 한다는 것을 배웠습니다. Medi-Matrix 공개 데모에는 이 모델이 아니라 따로 학습한 GRU 모델이 들어 있습니다.</p>
-        </section>
-      </div>
-      <footer class="case-footer">
-        <p>모델 구조와 실험 코드는 저장소에서 확인할 수 있습니다.</p>
-        <div class="case-footer__links"><a href="https://github.com/YunhuPark/IMST-Mamba" target="_blank" rel="noreferrer">GitHub에서 코드 보기 ↗</a></div>
-      </footer>
+      <section class="case-part" aria-labelledby="resultTitle">
+        <h2 id="resultTitle">전체에서는 졌고, 오래 입원한 환자에서는 이겼다</h2>
+        <p>전체 환자에서는 Transformer가 더 정확했고(AUROC 0.8517 대 0.7791), 오래 입원한 환자에서는 IMST-Mamba가 더 정확했습니다(0.8514 대 0.8122).</p>
+        <p class="case-limit"><b>남은 일과 한계</b>공개 데이터 하나로만 확인했습니다. Medi-Matrix 데모에는 이 모델이 아니라 따로 학습한 모델이 들어 있습니다.</p>
+        <div class="case-shots">
+          <figure><a href="/assets/images/imst-subgroup.webp" target="_blank" rel="noreferrer"><img src="/assets/images/imst-subgroup.webp" width="1399" height="796" loading="lazy" decoding="async" alt="환자 그룹별 AUROC 막대그래프. 전체와 대부분의 그룹에서 Transformer가 높고, 오래 입원한 환자에서만 IMST-Mamba가 더 높음"></a><figcaption>환자 그룹별 정확도. 누르면 크게 볼 수 있습니다</figcaption></figure>
+          <figure><a href="/assets/images/imst-ablation.webp" target="_blank" rel="noreferrer"><img src="/assets/images/imst-ablation.webp" width="1400" height="685" loading="lazy" decoding="async" alt="정보를 하나씩 뺐을 때의 AUROC 막대그래프. 지난 시간을 빼면 0.121, 측정 여부를 빼면 0.039 떨어지고 측정 간격을 빼면 0.001 오름"></a><figcaption>정보를 하나씩 뺐을 때의 변화. 누르면 크게 볼 수 있습니다</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="case-part" aria-labelledby="whyTitle">
+        <h2 id="whyTitle">확인하며 배운 것</h2>
+        <div class="case-decision-grid">
+          <article class="case-decision">
+            <span class="case-decision__metric">−0.121</span>
+            <h3>가장 도움이 된 정보는 지난 시간</h3>
+            <p>마지막으로 잰 뒤 지난 시간을 빼면 AUROC가 0.121 떨어졌습니다.</p>
+          </article>
+          <article class="case-decision">
+            <span class="case-decision__metric">확인 전에는 싣지 않기</span>
+            <h3>믿기 어려운 숫자는 빼기</h3>
+            <p>짧게 입원한 환자의 점수가 다른 항목과 똑같이 적혀 있어, 다시 확인할 때까지 뺐습니다.</p>
+          </article>
+        </div>
+      </section>
+
       <a class="case-next" href="/project-medical-insight" style="--next: #8c3b2a"><span><small>다음 연구</small><strong>Medical Insight Lab</strong></span><span aria-hidden="true">→</span></a>
     </main>
   </body>

@@ -1,7 +1,7 @@
 /*
- * 히어로의 3D 캐릭터 — 외부 라이브러리·모델 파일 없이 WebGL2로만 그립니다.
+ * 히어로의 3D 캐릭터 — 3D 라이브러리 없이 WebGL2로만 그립니다.
  *
- * 형태는 avatar-shape.js가 웹 워커에서 한 번 만들고, 여기서는 그 메시를 매 프레임 돌려 그립니다.
+ * 얼굴·머리·노트북은 avatar-shape.js가 웹 워커에서 만들고, 손·옷은 avatar-body.bin에서 읽습니다. 여기서는 그 메시를 매 프레임 돌려 그립니다.
  * 장면: 아바타가 노트북을 들고 있고, 스크롤하면 카메라가 노트북 화면 속으로 들어갑니다.
  *       화면 속 내용은 실제 HTML(#introduction)이라 다 들어가면 그대로 자기소개 섹션이 됩니다.
  * 동작: 고개와 눈이 커서/손가락을 따라가고, 깜빡이고, 음악을 듣듯 몸을 흔들고, 링크 위에서는 눈썹을 올리며 웃습니다.
@@ -16,12 +16,12 @@ const LOOK = {
   skin: [0.74, 0.445, 0.325],
   hair: [0.013, 0.011, 0.012],
   brow: [0.040, 0.030, 0.027],
-  jacket: [0.006, 0.020, 0.028],
+  jacket: [0.011, 0.036, 0.050],
   knit: [0.52, 0.475, 0.40],
   silver: [0.40, 0.41, 0.43],
   pad: [0.018, 0.018, 0.020],
   metal: [0.50, 0.51, 0.53],
-  iris: [[0.006, 0.004, 0.004], [0.016, 0.009, 0.006], [0.038, 0.019, 0.011]]
+  iris: [[0.006, 0.004, 0.004], [0.011, 0.007, 0.005], [0.024, 0.013, 0.008]]
 };
 const MOTION = {
   eyeYaw: 0.46, eyePitch: 0.28,   // 눈동자 최대 각도(라디안)
@@ -56,7 +56,7 @@ void pose(inout vec3 p, inout vec3 n, float part){
   if(part>.5&&part<1.5){
     float w = smoothstep(-1.60,-.85,p.y);
     mat3 m = turn(mix(vec3(uBody.x,0.,0.),uHead,w));
-    p = PIVOT + m*(p-PIVOT)*mix(1.,.90,w) - vec3(0.,.17,0.)*w; n = m*n; // 몸에 비해 머리를 살짝 작게
+    p = PIVOT + m*(p-PIVOT)*mix(1.,.84,w) - vec3(0.,.155,0.)*w; n = m*n; // 몸에 비해 머리를 살짝 작게
     p.y += uBody.y*.022 + uBody.w;
   } else {
     mat3 m = turn(vec3(uBody.x,0.,0.));
@@ -119,7 +119,7 @@ vec3 eyeColor(vec3 m, vec3 v, float side, float dU, float dL, float u){
   float gy=side<0.?uGaze.x:uGaze.y;
   vec3 g=vec3(sin(gy)*cos(uGaze.z),sin(uGaze.z),cos(gy)*cos(uGaze.z));
   vec3 rt=normalize(cross(vec3(0.,1.,0.),g)), up=cross(g,rt);
-  const float IR=.43; // 안구 반지름 대비 홍채 크기
+  const float IR=.47; // 안구 반지름 대비 홍채 크기
   vec2 q=vec2(dot(l,rt),dot(l,up)); float r=length(q), ir=r/IR, an=atan(q.y,q.x);
   float irisM=1.-smoothstep(IR-.02,IR+.02,r);
   float fib=.55+.45*vnoise(vec2(an*14.,ir*2.))+.35*vnoise(vec2(an*34.,ir*4.));
@@ -127,7 +127,7 @@ vec3 eyeColor(vec3 m, vec3 v, float side, float dU, float dL, float u){
   vec2 ld=normalize(vec2(dot(KEY*H,rt),dot(KEY*H,up)));
   ic*=.55+2.2*pow(sat(.5-dot(q/IR,ld)*.62),2.);
   ic=mix(vec3(.003),ic,smoothstep(uGaze.w-.04,uGaze.w+.04,ir));
-  vec3 sc=mix(vec3(.80,.78,.76),vec3(.76,.58,.53),smoothstep(.72,1.,abs(u))*.7);
+  vec3 sc=mix(vec3(.70,.675,.655),vec3(.76,.58,.53),smoothstep(.72,1.,abs(u))*.7);
   float nl=sat(dot(wn,KEY)*.55+.45);
   vec3 c=mix(sc,ic,irisM)*(vec3(.92,.89,.86)*nl+vec3(.30));
   c*=(1.-.66*exp(-max(dU,0.)/.026))*(1.-.25*exp(-max(dL,0.)/.012))*(1.-.35*smoothstep(.6,1.,abs(u)));
@@ -142,25 +142,28 @@ void main(){
   if(uMat<.5){ // 피부: 볼·코·귀의 홍조와 입은 그려 넣음
     float ax=abs(m.x);
     float blush=exp(-dot(vec2(ax-.50,m.y+.33)/vec2(.22,.15),vec2(ax-.50,m.y+.33)/vec2(.22,.15)))*step(0.,m.z);
-    alb=mix(alb,vec3(.80,.30,.25),blush*(.20+.18*uCheer));
-    alb=mix(alb,vec3(.80,.30,.22),.20*exp(-dot(m-vec3(0.,-.31,.96),m-vec3(0.,-.31,.96))/.024));
+    alb=mix(alb,vec3(.80,.30,.25),blush*(.34+.16*uCheer));
+    alb=mix(alb,vec3(.80,.36,.27),.10*exp(-dot(m-vec3(0.,-.31,.96),m-vec3(0.,-.31,.96))/.024));
     alb=mix(alb,vec3(.78,.28,.20),.40*smoothstep(.80,.92,ax)*step(-.4,m.y));
     if(m.z>.3){
-      float w=.150+.040*uCheer, t=m.x/w;
-      float my=-.594+(.022+.050*uCheer)*t*t-.006;
-      float in1=1.-smoothstep(.86,1.04,abs(t));
-      float upL=step(my,m.y)*(1.-smoothstep(.020,.042,(m.y-my+.008*exp(-t*t*40.))/(1.-t*t*.55))), loL=step(m.y,my)*(1.-smoothstep(.038,.066,(my-m.y)/(1.-t*t*.6)));
-      alb=mix(alb,vec3(.50,.150,.125),.70*in1*max(upL,loL));
-      float th=.0085*(1.-.55*t*t), line=1.-smoothstep(th*.5,th*1.7,abs(m.y-my));
-      alb=mix(alb,vec3(.155,.030,.028),line*in1*.92);
-      float dim=exp(-(pow(abs(ax-w-.012),2.)+pow(m.y-my-.004,2.))/.0018);
-      ao*=1.-.24*dim;
-      n=normalize(n+vec3(0.,.42,0.)*exp(-pow((my-.034-m.y)/.022,2.))*in1*(1.-t*t));
+      // 콧구멍은 코 밑면에만 옅은 그늘로
+      vec2 no=vec2(ax-.036,m.y+.302)/vec2(.019,.011);
+      alb=mix(alb,vec3(.25,.085,.06),.38*exp(-dot(no,no))*smoothstep(.05,.55,-n.y));
+      // 입: 무심하게 다문 표정. 색은 가운데가 진하고 가장자리로 번지며 사라짐
+      float w=.268+.016*uCheer, t=m.x/w, a=abs(t), tt=t*t, dy=m.y-(-.571+(.019+.034*uCheer)*tt-.005*exp(-tt*26.));
+      float upH=.066*pow(max(1.-a/.98,0.),.70)*(1.-.14*exp(-tt*60.)), loH=.094*sqrt(max(1.-tt/.74,0.));
+      float up=step(0.,dy)*(1.-smoothstep(upH*.45,upH*1.12+.004,dy))*(1.-smoothstep(.55,.98,a));
+      float lo=step(dy,0.)*(1.-smoothstep(loH*.45,loH*1.10+.004,-dy))*(1.-smoothstep(.48,.90,a));
+      alb=mix(alb,vec3(.36,.100,.092),up*.80);
+      alb=mix(alb,vec3(.52,.150,.140),lo*.86);
+      float th=.0085*(1.-.50*tt), line=(1.-smoothstep(th*.2,th*2.1,abs(dy)))*(1.-smoothstep(.80,1.06,a));
+      alb=mix(alb,vec3(.13,.036,.030),line*.80);
+      ao*=1.-.20*exp(-(pow((ax-w-.002)/.026,2.)+pow(dy/.024,2.))); // 입꼬리의 옅은 그늘
     }
     // 눈꺼풀 곡선: 바깥쪽이 +u
     float sd=m.x<0.?-1.:1., lash=0., open=0.; vec2 e=vec2(ax-EYE.x,m.y-EYE.y);
     e=vec2(e.x*cos(ES)+e.y*sin(ES),e.y*cos(ES)-e.x*sin(ES));
-    float u=e.x/EW, k=max(1.-u*u,0.), dU=0., dL=0.;
+    e.y+=.020*smoothstep(.35,1.05,-e.x/EW); float u=e.x/EW, k=max(1.-u*u,0.), dU=0., dL=0.;
     if(m.z>.4&&abs(u)<1.35&&abs(e.y)<.2){
       float shut=-.026*k;
       float top=mix(uLids.x*pow(k,.62)*(1.-.10*u),shut,uLids.z), bot=mix(-uLids.y*pow(k,.70)*(1.+.12*u),shut-.001,uLids.z);
@@ -168,10 +171,10 @@ void main(){
       float px=max(fwidth(e.y),1e-4), inside=1.-smoothstep(1.-px/EW,1.,abs(u));
       open=smoothstep(-px*.6,px*.6,min(dU,dL))*inside*(1.-smoothstep(.93,1.,uLids.z));
       // 속눈썹 라인은 눈꼬리로 갈수록 두껍게, 속쌍꺼풀은 아주 옅게
-      float fade=1.-smoothstep(1.0,1.12,abs(u)), th=.021+.009*u;
+      float fade=1.-smoothstep(1.0,1.12,abs(u)), th=.016+.008*u;
       lash=fade*smoothstep(-px,px,-dU+.002)*(1.-smoothstep(th*.55,th*1.25,-dU));
       float fold=exp(-pow((-dU-.034-.006*u)/.0065,2.))*(1.-smoothstep(.8,1.15,abs(u)))*(1.-uLids.z);
-      ao*=1.-.10*fold; n=normalize(n+vec3(0.,-.16*fold,0.));
+      ao*=1.-.05*fold; n=normalize(n+vec3(0.,-.08*fold,0.));
       alb=mix(alb,vec3(.66,.31,.25),.20*exp(-max(min(-dU,.3),0.)/.045)*step(0.,-dU)*fade+.30*exp(-max(-dL,0.)/.010)*step(0.,-dL)*fade);
       n=normalize(n+vec3(0.,.30,0.)*exp(-pow((-dL-.012)/.012,2.))*fade*(1.-uLids.z)); // 아래 눈꺼풀 턱
     }
@@ -185,8 +188,8 @@ void main(){
     float aw=a+.05*sin(el*4.+a*9.);
     float st=vnoise(vec2(aw*34.,.5))*.45+vnoise(vec2(aw*88.,.5))*.35+vnoise(vec2(aw*170.,el*1.5))*.20;
     vec3 side=normalize(vec3(cos(a)*sign(m.x),0.,-sin(a)));
-    n=normalize(n+side*(st-.5)*.62);
-    alb*=.65+.8*st;
+    n=normalize(n+side*(st-.5)*.30);
+    alb*=.80+.45*st;
     c=clay(alb,n,v,ao,mix(1.,sh,.75),vec3(.25),30.,.10);
     vec3 tan1=normalize(cross(n,side)); float th=dot(tan1,normalize(KEY+v)+vec3(0.,.04*(st-.5),0.));
     c+=vec3(.62,.60,.62)*pow(sqrt(max(1.-th*th,0.)),30.)*(.25+.95*st)*.10*ao*mix(.4,1.,sh)*sat(n.y+.35);
@@ -197,7 +200,7 @@ void main(){
     c=clay(alb*(.85+.3*w),n,v,ao,sh,vec3(.30),8.,.015);
     c+=alb*pow(1.-sat(dot(n,v)),2.)*1.4*ao;
   } else if(uMat>6.5){ // 골지 니트: 목·소매·몸판마다 결 방향이 다름
-    float cuff=step(.8,m.z), a=cuff>.5?atan(m.y+3.37,abs(m.x)-1.32)*5.:(m.y>-1.75?atan(m.x,m.z+.17)*9.:m.x*17.);
+    float cuff=step(.8,m.z), a=cuff>.5?atan(m.y+3.037,abs(m.x)-1.717)*5.:(m.y>-1.75?atan(m.x,m.z+.17)*9.:m.x*17.);
     float rib=cos(a*3.), px=fwidth(a)*3.; float keep=1.-smoothstep(1.2,2.6,px);
     vec3 side=normalize(cross(n,cuff>.5?vec3(0.,0.,1.):vec3(0.,1.,0.)));
     n=normalize(n+side*sin(a*3.)*.42*keep);
@@ -208,7 +211,12 @@ void main(){
     n=normalize(n+vec3((f1-.5)*.20+(f2-.5)*.10,(f3-.5)*.16+(f1-.5)*.08,0.));
     c=clay(alb,n,v,ao,sh,vec3(.22),18.,.07);
     float hl=pow(sat(dot(n,normalize(KEY+v))),7.);
-    c+=vec3(.55,.66,.70)*hl*.080*mix(.35,1.,sh)*ao+vec3(.10,.13,.14)*pow(1.-sat(dot(n,v)),3.)*ao;
+    c+=vec3(.55,.66,.70)*hl*.030*mix(.35,1.,sh)*ao+vec3(.09,.14,.16)*pow(1.-sat(dot(n,v)),3.)*ao;
+    // 앞여밈을 따라 내려오는 은색 지퍼
+    float z0=abs(m.x)-(.20+max(0.,-1.45-m.y)*.10), front=step(.12,m.z)*step(m.y,-1.5);
+    float tape=front*(1.-smoothstep(.050,.058,z0)), teeth=smoothstep(.18,.30,abs(fract(m.y*13.)-.5));
+    c=mix(c,vec3(.010,.014,.017)*(.6+.8*ao),tape);
+    c=mix(c,vec3(.42,.44,.46)*(.35+.75*sat(dot(n,KEY)+.35))*ao,tape*teeth*(1.-smoothstep(.026,.032,z0))*smoothstep(-.01,.002,z0));
   } else if(uMat>3.5){ // 노트북
     vec3 h=m-vec3(${LAPTOP.hinge.map(n => n.toFixed(4)).join()});
     float lid=step(4.5,uMat), T=${LAPTOP.tilt.toFixed(4)};
@@ -240,7 +248,7 @@ void main(){
 
 // ── 실행 ─────────────────────────────────────────────────────
 // 형태 계산은 워커에서. 워커를 못 쓰는 환경이면 이 스레드에서 계산
-function loadShapes() {
+function buildShapes() {
   return new Promise((resolve, reject) => {
     const here = () => import('./avatar-shape.js').then(shape => resolve(shape.build())).catch(reject);
     try {
@@ -250,6 +258,45 @@ function loadShapes() {
       worker.postMessage('build');
     } catch { here(); }
   });
+}
+
+// 재킷·소매·손은 미리 만들어 둔 파일에서 읽음 (MakeHuman CC0 인체 모델에 천 시뮬레이션으로 옷을 입힌 것)
+// gzip 안에 [머리말 길이][머리말 JSON][성분별 차이값]. 차이를 더해 원래 값으로 되돌림
+async function loadBody() {
+  const file = await fetch(new URL('../assets/media/avatar-body.bin', import.meta.url));
+  if (!file.ok) throw new Error(`avatar-body.bin ${file.status}`);
+  const data = new Uint8Array(await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const length = new DataView(data.buffer).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + length)));
+  let at = 4 + length;
+  const bytes = (n, k, Type) => {
+    const out = new Type(n * k);
+    for (let c = 0; c < k; c++) for (let i = 0, sum = 0; i < n; i++) out[i * k + c] = sum = (sum + data[at++]) & 255;
+    return out;
+  };
+  const words = (n, k, Type) => {
+    const out = new Type(n * k), high = at + n * k;
+    for (let c = 0; c < k; c++) for (let i = 0, sum = 0; i < n; i++) {
+      const z = data[at + c * n + i] | data[high + c * n + i] << 8;
+      sum += (z >>> 1) ^ -(z & 1);
+      out[i * k + c] = sum;
+    }
+    at = high + n * k;
+    return out;
+  };
+  const shapes = {};
+  for (const [name, part] of Object.entries(info.parts)) {
+    const position = words(part.n, 3, Int16Array), normal = bytes(part.n, 3, Int8Array), bake = bytes(part.n, 2, Uint8Array);
+    const verts = new Float32Array(part.n * 8);
+    for (let i = 0; i < part.n; i++) for (let c = 0; c < 8; c++) {
+      verts[i * 8 + c] = c < 3 ? position[i * 3 + c] / 32767 * info.scale : c < 6 ? normal[i * 3 + c - 3] / 127 : bake[i * 2 + c - 6] / 255;
+    }
+    shapes[name] = { verts, index: new Uint32Array(words(part.i, 1, Uint16Array)) };
+  }
+  return shapes;
+}
+async function loadShapes() {
+  const [head, body] = await Promise.all([buildShapes(), loadBody()]);
+  return { ...head, ...body };
 }
 
 async function start(el) {
@@ -276,6 +323,8 @@ async function start(el) {
   const parts = [
     { ...solid('jacket'), part: 0, mat: 6, color: LOOK.jacket },
     { ...solid('knit'), part: 0, mat: 7, color: LOOK.knit },
+    { ...solid('collar'), part: 0, mat: 7, color: LOOK.knit },
+    { ...solid('cuffs'), part: 0, mat: 7, color: LOOK.knit },
     { ...solid('phones'), part: 1, mat: 3, color: LOOK.silver },
     { ...solid('pads'), part: 1, mat: 2, color: LOOK.pad },
     { ...solid('hands'), part: 2, mat: 0, color: LOOK.skin },
@@ -409,7 +458,7 @@ async function start(el) {
     // 두 눈이 살짝 모이고, 위를 볼 때 더 뜨고, 웃을 때 아래 눈꺼풀이 올라옴
     const [yaw, pitch] = state.look, inward = 0.05;
     gl.uniform4f(u.uGaze, yaw + inward, yaw - inward, pitch, 0.42 + 0.09 * state.cheer);
-    gl.uniform3f(u.uLids, 0.078 + 0.045 * Math.max(-0.35, pitch) + 0.006 * state.cheer, 0.056 - 0.030 * pitch - 0.012 * state.cheer, state.blink);
+    gl.uniform3f(u.uLids, 0.075 + 0.036 * Math.max(-0.35, pitch) + 0.006 * state.cheer, 0.043 - 0.024 * pitch - 0.012 * state.cheer, state.blink);
     LOOK.iris.forEach((c, i) => gl.uniform3fv(u['uI' + i], c));
     for (const p of parts) {
       gl.uniform1f(u.uPart, p.part); gl.uniform1f(u.uMat, p.mat); gl.uniform3fv(u.uColor, p.color);
@@ -458,8 +507,8 @@ async function start(el) {
       y = Math.tanh((ey - state.pointer.y) / (window.innerHeight * 0.42));
     } else {
       if (clock > state.idle.until) {
-        const front = Math.random() < 0.5;
-        state.idle = { x: front ? 0 : rand(-0.8, 0.4), y: front ? 0 : rand(-0.4, 0.35), until: clock + rand(1.4, 3.4) };
+        const front = Math.random() < 0.7;
+        state.idle = { x: front ? 0 : rand(-0.45, 0.45), y: front ? 0 : rand(-0.12, 0.3), until: clock + rand(1.4, 3.4) };
       }
       ({ x, y } = state.idle);
     }

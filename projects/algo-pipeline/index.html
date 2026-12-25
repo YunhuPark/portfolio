@@ -28,77 +28,44 @@
     <main class="case-main">
       <section class="case-hero" aria-labelledby="caseTitle">
         <div class="case-hero__copy">
-          <p class="case-eyebrow">추가 프로젝트 / CASE STUDY · EVIDENCE-BOUND AUTOMATION</p>
+          <p class="case-eyebrow">추가 프로젝트</p>
           <h1 id="caseTitle">Algo Pipeline</h1>
-          <p class="case-hero__tagline">근거가 확인된 주장만,<br>게시 가능한 흐름으로</p>
-          <p class="case-hero__intro">AI·테크 뉴스를 모아 출처가 있는 카드뉴스를 만들고, 확인을 거친 것만 Instagram에 올리는 자동화 도구입니다.</p>
+          <p class="case-hero__tagline">출처가 확인된 뉴스만<br>카드로 만들기</p>
+          <p class="case-hero__intro">AI·테크 뉴스를 카드뉴스로 만들고, 확인을 거친 것만 Instagram에 올리는 도구입니다.</p>
+          <div class="case-links"><a class="go" href="https://github.com/YunhuPark/algo-pipeline" target="_blank" rel="noreferrer">GitHub에서 보기</a></div>
         </div>
         <figure class="case-hero__visual case-hero__visual--demo"><video src="/assets/media/algo-pipeline.mp4" poster="/assets/images/algo-pipeline.webp" muted loop playsinline preload="metadata" aria-label="Algo Pipeline에서 뉴스를 받아 카드뉴스를 만들고 검증 안 된 게시를 막는 화면"></video></figure>
       </section>
 
       <dl class="case-meta" aria-label="프로젝트 개요">
-        <div class="case-meta__item"><dt>입력</dt><dd>AI · 테크 뉴스<br>기사마다 출처 기록</dd></div>
-        <div class="case-meta__item"><dt>과정</dt><dd>근거 확인 · 카드 제작<br>대기열 · Instagram API</dd></div>
-        <div class="case-meta__item"><dt>안전장치</dt><dd>자동 게시 기본 비활성화<br>실패 시 재시도 제한</dd></div>
+        <div class="case-meta__item"><dt>역할</dt><dd>설계 · 구현</dd></div>
+        <div class="case-meta__item"><dt>기술</dt><dd>FastAPI · OpenAI · Tavily · Instagram API</dd></div>
       </dl>
 
-      <figure class="case-hero__visual case-flow-visual case-flow-band" aria-label="Algo Pipeline 근거 기반 콘텐츠 처리 흐름">
-        <p class="case-flow-visual__eyebrow">카드뉴스가 게시되기까지</p>
-        <div class="case-flow-steps" aria-hidden="true">
-          <span class="case-flow-step">01<br>뉴스 수집</span>
-          <span class="case-flow-step">02<br>주장 나누기</span>
-          <span class="case-flow-step">03<br>근거 확인</span>
-          <span class="case-flow-step">04<br>대기열</span>
-          <span class="case-flow-step">05<br>게시</span>
-        </div>
-        <figcaption class="case-flow-note">각 게시 시도는 Instagram에서 게시물 번호를 받기 전까지 성공으로 간주하지 않습니다</figcaption>
-      </figure>
+      <ol class="case-line" aria-label="동작 순서"><li>뉴스 수집</li><li>주장 나누기</li><li>근거 확인</li><li>대기열</li><li>게시</li></ol>
 
-      <div class="case-story-grid">
-        <section class="case-box" aria-labelledby="goalTitle">
-          <span class="case-box__index">01 / 목표</span>
-          <h2 id="goalTitle">뉴스 요약을 출처 있는 콘텐츠로</h2>
-          <p>AI·테크 뉴스를 카드뉴스로 만들 때는 문장이 자연스러운 것만으로 충분하지 않습니다. 게시되는 주장이 원문 근거와 이어져야 합니다.</p>
-          <p>Algo Pipeline은 수집, 주장별 근거 확인, 카드 제작, 게시 대기열을 하나로 잇고, 올리기 직전까지 사람이 확인할 수 있게 합니다.</p>
-        </section>
-        <section class="case-box" aria-labelledby="roleTitle">
-          <span class="case-box__index">02 / 맡은 일</span>
-          <h2 id="roleTitle">수집부터 게시까지 구현</h2>
-          <p>뉴스 수집, 근거 확인, 카드 제작, 게시로 이어지는 제품 흐름을 설계하고 구현했습니다.</p>
-          <ul>
-            <li>Tavily·OpenAI 기반 수집과 콘텐츠 생성을 연결했습니다.</li>
-            <li>정해진 규칙과 AI 검토를 차례로 거쳐 주장을 확인하게 했습니다.</li>
-            <li>게시 대기열, 관리 화면과 Instagram 게시 흐름을 구현했습니다.</li>
-          </ul>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="whyTitle">
-          <span class="case-box__index">03 / 문제 해결</span>
-          <h2 id="whyTitle">확인을 건너뛴 게시를 막다</h2>
-          <p>잘못된 주장뿐 아니라 같은 콘텐츠의 중복 게시, 실제로 올라갔는지 모르는 상태에서 다시 올리는 것도 위험합니다. 그래서 누구나 누르는 업로드 버튼 대신, 출처와 상태를 확인하는 대기열로만 게시하게 했습니다.</p>
-          <div class="case-decision-grid">
-            <article class="case-decision">
-              <span class="case-decision__metric">근거를 끝까지 추적</span>
-              <h3>근거 없는 문장은 카드에서 빼기</h3>
-              <p>대기열에 넣을 때 출처 정보가 중간에 바뀌지 않았는지 검사하고, 근거와 이어진 주장만 다음 단계로 보냅니다.</p>
-            </article>
-            <article class="case-decision">
-              <span class="case-decision__metric">모르면 멈추기</span>
-              <h3>불확실한 게시 시도를 자동 반복하지 않기</h3>
-              <p>올리기 전에 시도를 먼저 기록합니다. 게시물 번호를 못 받았거나 저장에 실패하면, 두 번 올라가지 않도록 자동으로 다시 시도하지 않습니다.</p>
-            </article>
-          </div>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="resultTitle">
-          <span class="case-box__index">04 / 결과와 한계</span>
-          <h2 id="resultTitle">자동화는 기본값이 아니라 검증 뒤에</h2>
-          <p>자동 게시는 기본값으로 꺼 두고, 테스트가 운영 데이터를 건드리지 않도록 임시 DB에서 실행하게 만들었습니다. 출처 기록이 없는 게시는 막고, 자동 게시는 시험 환경 확인과 사람이 지켜보는 게시를 거친 뒤에만 켤 수 있습니다.</p>
-          <p class="case-reflection">다음 단계는 실제 게시 운영에서 중복 방지와 사람 확인 단계가 어떻게 동작했는지 사례로 정리하는 것입니다.</p>
-        </section>
-      </div>
-      <footer class="case-footer">
-        <p>근거 확인과 게시 절차는 저장소에서 확인할 수 있습니다.</p>
-        <div class="case-footer__links"><a href="https://github.com/YunhuPark/algo-pipeline" target="_blank" rel="noopener noreferrer">GitHub에서 코드와 운영 문서 보기 ↗</a></div>
-      </footer>
+      <section class="case-part" aria-labelledby="whyTitle">
+        <h2 id="whyTitle">막혔던 점과 푼 방법</h2>
+        <div class="case-decision-grid">
+          <article class="case-decision">
+            <span class="case-decision__metric">근거를 끝까지 추적</span>
+            <h3>근거 없는 문장은 카드에서 빼기</h3>
+            <p>원문 출처와 이어진 주장만 다음 단계로 보냅니다.</p>
+          </article>
+          <article class="case-decision">
+            <span class="case-decision__metric">모르면 멈추기</span>
+            <h3>같은 글이 두 번 올라가지 않게</h3>
+            <p>게시됐는지 확실하지 않으면 자동으로 다시 올리지 않습니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="case-part" aria-labelledby="resultTitle">
+        <h2 id="resultTitle">결과</h2>
+        <p>수집부터 게시까지 한 흐름으로 만들었고, 자동 게시는 기본으로 꺼 두었습니다.</p>
+        <p class="case-limit"><b>남은 일과 한계</b>실제로 운영하면서 이 장치들이 잘 막았는지 정리하는 일이 남아 있습니다.</p>
+      </section>
+
       <a class="case-next" href="/project-medi-matrix" style="--next: #0a5c66"><span><small>다음 프로젝트</small><strong>Medi-Matrix</strong></span><span aria-hidden="true">→</span></a>
     </main>
     <script>

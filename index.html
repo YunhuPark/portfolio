@@ -22,7 +22,6 @@
   </head>
   <body class="home">
     <a class="skip-link" href="#hero">본문으로 건너뛰기</a>
-    <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
 
     <header class="site-header is-visible" id="siteHeader">
       <a class="wordmark" href="#top" aria-label="박윤후, 홈">
@@ -47,12 +46,11 @@
           <!-- 스크롤하면 노트북 화면에서 전체 화면으로 커지는 자기소개 -->
           <section class="about-section intro-screen" id="introduction" aria-labelledby="aboutTitle">
             <div class="about-inner">
-              <p class="eyebrow eyebrow--about"><span>01</span><span aria-hidden="true">/</span><span>자기소개</span></p>
               <div class="about-grid">
                 <h1 id="aboutTitle">안녕하세요,<br><em>박윤후입니다</em></h1>
                 <div class="about-copy">
-                  <p class="about-copy__lead">불확실한 AI 결과를 검증 가능한 시스템으로 바꿉니다.</p>
-                  <p>2027년 2월 졸업 예정인 신입 AI 엔지니어입니다. LLM Agent·RAG부터 실제 서비스 배포까지 직접 만듭니다. <strong>Topic AI</strong>에서는 검색 순위와 문서 권한을, <strong>DevOrch</strong>에서는 사람의 승인 단계를, <strong>회부심</strong>에서는 미확인 금액의 표시 규칙을 검증했습니다. 모델이 그럴듯하게 답하는 데서 멈추지 않고, 틀릴 수 있는 조건을 먼저 찾아 제품 규칙으로 고정합니다.</p>
+                  <p class="about-copy__lead">불확실한 AI 결과를 검증&nbsp;가능한 시스템으로 바꿉니다.</p>
+                  <p>LLM Agent·RAG부터 <strong>실제 서비스 배포</strong>까지 직접 만드는 신입 AI&nbsp;엔지니어입니다. 모델이 그럴듯하게 답하는 데서 멈추지 않고, <strong>틀릴 수 있는 조건</strong>을 먼저 찾아 제품 규칙으로 고정합니다.</p>
                 </div>
               </div>
             </div>
@@ -65,84 +63,64 @@
           <canvas class="projector__beam" aria-hidden="true"></canvas>
           <div class="featured-heading" data-reveal>
             <div>
-              <p class="eyebrow eyebrow--dark">02 / FEATURED PROJECTS</p>
-              <h2 id="featuredTitle">대표 프로젝트를 <br><em>한눈에</em></h2>
+              <h2 id="featuredTitle">대표 프로젝트</h2>
             </div>
-            <p class="section-note">실패를 발견하고 판단이 바뀐 지점부터 골랐습니다.<br>각 카드의 숫자는 상세 페이지에서 근거와 한계를 함께 확인할 수 있습니다.</p>
           </div>
 
           <div class="featured-grid" aria-label="AI Engineer 대표 프로젝트 5개">
             <article class="featured-item" data-reveal>
-              <div class="featured-card">
-                <a class="featured-card__media" data-card-preview href="/projects/travel-dutch/" tabindex="-1" aria-hidden="true"><img src="/assets/images/travel-dutch.webp" alt="여행더치에서 4명이 나눠 낼 1인당 금액을 계산한 화면" loading="lazy" decoding="async">
-                  <video src="/assets/media/travel-dutch.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+              <a class="featured-card" href="/projects/travel-dutch/" aria-label="여행더치 프로젝트 상세 사례 보기">
+                <div class="featured-card__media" data-card-preview><img src="/assets/images/travel-dutch-screen.webp" alt="여행더치에서 4명이 나눠 낼 1인당 금액을 계산한 화면" loading="lazy" decoding="async">
+                  <video src="/assets/media/travel-dutch-screen.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
                 <div class="featured-card__body">
-                  <h3><span class="featured-card__name">여행더치</span>여행 메모만 붙이면<br>정산이 끝난다면</h3>
-                  <p>AI가 지출을 정리하고 1인당 금액까지 계산합니다. 혼자 만들어 Google Play에 배포했습니다.</p>
-                  <div class="featured-card__go">
-                    <a class="go" href="https://play.google.com/store/apps/details?id=com.yunhu.traveldutch" target="_blank" rel="noreferrer">앱 받기</a>
-                    <a class="more-link" href="/projects/travel-dutch/" aria-label="여행더치 사례 보기">사례 보기</a>
-                  </div>
+                  <h3><span class="featured-card__name">여행더치</span>여행 메모만 붙이면 정산이 끝난다면</h3>
+                  <p>AI가 지출을 정리하고 1인당 낼 금액을 계산하는 앱</p>
                 </div>
-              </div>
+              </a>
             </article>
 
             <article class="featured-item" data-reveal>
-              <div class="featured-card">
-                <a class="featured-card__media" data-card-preview href="/projects/hoebusim/" tabindex="-1" aria-hidden="true"><img src="/assets/images/hoebusim.webp" alt="회부심에서 횟값과 주차비를 더한 예상 총액을 보여주는 화면" loading="lazy" decoding="async">
-                  <video src="/assets/media/hoebusim.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+              <a class="featured-card" href="/projects/hoebusim/" aria-label="회부심 프로젝트 상세 사례 보기">
+                <div class="featured-card__media" data-card-preview><img src="/assets/images/hoebusim-screen.webp" alt="회부심에서 횟값과 주차비를 더한 예상 총액을 보여주는 화면" loading="lazy" decoding="async">
+                  <video src="/assets/media/hoebusim-screen.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
                 <div class="featured-card__body">
-                  <h3><span class="featured-card__name">회부심</span>횟집 가기 전에<br>총액을 안다면</h3>
-                  <p>횟값에 주차비까지 더해 보여줍니다. 확인되지 않은 요금은 0원으로 만들지 않습니다.</p>
-                  <div class="featured-card__go">
-                    <a class="go" href="https://busan-hoe-reports.busan-hoe-worker.workers.dev/" target="_blank" rel="noreferrer">써 보기</a>
-                    <a class="more-link" href="/projects/hoebusim/" aria-label="회부심 사례 보기">사례 보기</a>
-                  </div>
+                  <h3><span class="featured-card__name">회부심</span>횟집 가기 전에 총액을 안다면</h3>
+                  <p>횟값과 주차비를 더한 총액을 보여주는 앱</p>
                 </div>
-              </div>
+              </a>
             </article>
 
             <article class="featured-item" data-reveal>
-              <div class="featured-card">
-                <a class="featured-card__media" data-card-preview href="/projects/topic-ai/" tabindex="-1" aria-hidden="true"><img src="/assets/images/topic-ai-search.webp" alt="Topic AI에서 여러 문서로 정리한 의사결정 흐름 화면" loading="lazy" decoding="async">
-                  <video src="/assets/media/topic-ai.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+              <a class="featured-card" href="/projects/topic-ai/" aria-label="Topic AI 프로젝트 상세 사례 보기">
+                <div class="featured-card__media" data-card-preview><img src="/assets/images/topic-ai-screen.webp" alt="Topic AI에서 여러 문서로 정리한 의사결정 흐름 화면" loading="lazy" decoding="async">
+                  <video src="/assets/media/topic-ai-screen.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
                 <div class="featured-card__body">
-                  <h3><span class="featured-card__name">Topic AI</span>“그거 어디서 봤더라”가<br>검색 한 번으로 끝난다면</h3>
-                  <p>흩어진 업무 문서를 한 번에 찾고, 볼 권한이 없는 문서는 결과에도 나오지 않습니다.</p>
-                  <div class="featured-card__go">
-                    <a class="go" href="/projects/topic-ai/" aria-label="Topic AI 사례 보기">사례 보기</a>
-                  </div>
+                  <h3><span class="featured-card__name">Topic AI</span>“그거 어디서 봤더라”가 검색 한 번으로 끝난다면</h3>
+                  <p>다섯 곳에 흩어진 업무 문서를 한 번에 찾는 도구</p>
                 </div>
-              </div>
+              </a>
             </article>
 
             <article class="featured-item" data-reveal>
-              <div class="featured-card">
-                <a class="featured-card__media" data-card-preview href="/projects/devorch/" tabindex="-1" aria-hidden="true"><img src="/assets/images/devorch-gate.webp" alt="DevOrch에서 위험한 변경이 사람 승인을 기다리는 화면" loading="lazy" decoding="async">
-                  <video src="/assets/media/devorch.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+              <a class="featured-card" href="/projects/devorch/" aria-label="DevOrch 프로젝트 상세 사례 보기">
+                <div class="featured-card__media" data-card-preview><img src="/assets/images/devorch-screen.webp" alt="DevOrch에서 위험한 변경이 사람 승인을 기다리는 화면" loading="lazy" decoding="async">
+                  <video src="/assets/media/devorch-screen.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
                 <div class="featured-card__body">
-                  <h3><span class="featured-card__name">DevOrch</span>AI가 짠 코드를<br>내가 허락해야만 합친다면</h3>
-                  <p>AI 리뷰는 실제 결함 12개 중 5개만 찾았습니다. 그래서 위험한 변경은 사람이 승인합니다.</p>
-                  <div class="featured-card__go">
-                    <a class="go" href="/projects/devorch/" aria-label="DevOrch 사례 보기">사례 보기</a>
-                  </div>
+                  <h3><span class="featured-card__name">DevOrch</span>AI가 짠 코드를 내가 허락해야만 합친다면</h3>
+                  <p>AI가 고친 코드를 검사하고 승인받게 하는 도구</p>
                 </div>
-              </div>
+              </a>
             </article>
 
             <article class="featured-item" data-reveal>
-              <div class="featured-card">
-                <a class="featured-card__media" data-card-preview href="/projects/tactile-ui/" tabindex="-1" aria-hidden="true"><img src="/assets/images/tactile-home.webp" alt="Tactile UI가 만든 중고거래 앱에서 밀어서 송금한 화면" loading="lazy" decoding="async">
-                  <video src="/assets/media/tactile-ui.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></a>
+              <a class="featured-card" href="/projects/tactile-ui/" aria-label="Tactile UI 프로젝트 상세 사례 보기">
+                <div class="featured-card__media" data-card-preview><img src="/assets/images/tactile-ui-screen.webp" alt="Tactile UI가 만든 중고거래 앱에서 밀어서 송금한 화면" loading="lazy" decoding="async">
+                  <video src="/assets/media/tactile-ui-screen.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
                 <div class="featured-card__body">
-                  <h3><span class="featured-card__name">Tactile UI</span>글로 적은 앱이<br>바로 움직인다면</h3>
-                  <p>만들고 싶은 앱을 적으면 손맛 있는 화면과 코드가 나옵니다. npm에 배포했습니다.</p>
-                  <div class="featured-card__go">
-                    <a class="go" href="https://tactile-ui-gules.vercel.app" target="_blank" rel="noreferrer">써 보기</a>
-                    <a class="more-link" href="/projects/tactile-ui/" aria-label="Tactile UI 사례 보기">사례 보기</a>
-                  </div>
+                  <h3><span class="featured-card__name">Tactile UI</span>글로 적은 앱이 바로 움직인다면</h3>
+                  <p>움직이는 앱 화면을 만들어 주는 오픈소스</p>
                 </div>
-              </div>
+              </a>
             </article>
           </div>
         </div>
@@ -155,15 +133,15 @@
             <div class="more-projects__grid">
               <a class="scene" href="/projects/shorts-studio/">
                 <div class="scene__media" data-card-preview><img src="/assets/images/shorts-studio-card.webp" alt="비 오는 밤 편의점을 배경으로 한 AI 단편 영상의 장면" width="640" height="960" loading="lazy" decoding="async"><video src="/assets/media/shorts-studio-card.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
-                <div class="scene__body"><h3><span class="scene__name">Shorts Studio</span>이야기 한 편이<br>영상이 된다면</h3><span class="go">사례 보기</span></div>
+                <div class="scene__body"><h3><span class="scene__name">Shorts Studio</span>이야기 한 편이<br>영상이 된다면</h3><p>그림, 목소리, 자막까지 만드는 영상 제작 도구</p><span class="scene__more">사례 자세히 보기 →</span></div>
               </a>
               <a class="scene" href="/projects/algo-pipeline/">
                 <div class="scene__media" data-card-preview><img src="/assets/images/algo-pipeline-card.webp" alt="Algo Pipeline이 만든 카드뉴스가 돌아가는 장면" width="640" height="960" loading="lazy" decoding="async"><video src="/assets/media/algo-pipeline-card.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
-                <div class="scene__body"><h3><span class="scene__name">Algo Pipeline</span>출처가 있는 뉴스만<br>카드가 된다면</h3><span class="go">사례 보기</span></div>
+                <div class="scene__body"><h3><span class="scene__name">Algo Pipeline</span>출처가 있는 뉴스만<br>카드가 된다면</h3><p>AI 뉴스를 확인해 카드뉴스로 만드는 도구</p><span class="scene__more">사례 자세히 보기 →</span></div>
               </a>
               <a class="scene" href="/project-medi-matrix">
                 <div class="scene__media" data-card-preview><img src="/assets/images/medi-matrix-card.webp" alt="밤 도시에서 병원으로 이어지는 길을 그린 장면" width="640" height="960" loading="lazy" decoding="async"><video src="/assets/media/medi-matrix-card.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>
-                <div class="scene__body"><h3><span class="scene__name">Medi-Matrix · 연구용 데모</span>환자를 받을 병원을<br>먼저 찾아 준다면</h3><span class="go">사례 보기</span></div>
+                <div class="scene__body"><h3><span class="scene__name">Medi-Matrix · 연구용 데모</span>환자를 받을 병원을<br>먼저 찾아 준다면</h3><p>필요한 병상과 장비가 있는 병원 후보 찾기</p><span class="scene__more">사례 자세히 보기 →</span></div>
               </a>
             </div>
           </div>

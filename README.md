@@ -21,7 +21,7 @@ AI 모델과 LLM을 검증·보안·배포 가능한 시스템으로 구현하�
 ## 구현
 
 - 정적 HTML / CSS / Vanilla JavaScript
-- 히어로의 3D 아바타: 라이브러리·모델 파일 없이 SDF로 빚고 WebGL2로 렌더링, 커서와 터치를 따라가는 고개·시선, 음악에 맞춘 몸 흔들기
+- 히어로의 3D 아바타: 3D 라이브러리 없이 WebGL2로 렌더링, 얼굴·머리는 SDF로 빚고 손·재킷은 [MakeHuman](http://www.makehumancommunity.org/) CC0 인체 모델에서 만듦, 커서와 터치를 따라가는 고개·시선, 음악에 맞춘 몸 흔들기
 - 스크롤하면 아바타의 노트북 화면 속으로 들어가 자기소개로 이어지는 전환 (화면 속 내용은 실제 HTML)
 - 대표 프로젝트를 빔프로젝터로 상영하는 스크롤 섹션: 비추는 이미지의 색이 빛줄기에 그대로 섞임
 - GSAP / ScrollTrigger 기반 스크롤 애니메이션과 Lenis 스무스 스크롤
@@ -35,7 +35,8 @@ styles.css                 공용 홈 스타일
 src/main.js                스크롤 및 카드 프리뷰 인터랙션
 assets/fonts/              첫 화면 이름 글자 (Anton, SIL OFL, 필요한 글자만 추출)
 src/avatar.js              3D 아바타 렌더링·움직임 (맨 위 LOOK, MOTION에서 색·속도 조절)
-src/avatar-shape.js        3D 아바타의 얼굴·머리·옷·노트북 형태 (웹 워커에서 실행)
+src/avatar-shape.js        3D 아바타의 얼굴·머리·목깃·노트북 형태 (웹 워커에서 실행)
+assets/media/avatar-body.bin  3D 아바타의 손·재킷·니트 형태
 src/music.js               아바타가 듣는 로파이 비트 (음원 파일 없이 Web Audio 연주, 기본 꺼짐)
 src/projector.js           대표 프로젝트 빔프로젝터 상영
 projects/                  프로젝트 상세 페이지 5개와 공용 스타일

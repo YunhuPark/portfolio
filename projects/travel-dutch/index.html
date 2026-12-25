@@ -28,75 +28,44 @@
     <main class="case-main">
       <section class="case-hero" aria-labelledby="caseTitle">
         <div class="case-hero__copy">
-          <p class="case-eyebrow">01 / CASE STUDY · MOBILE PRODUCT · ANDROID</p>
+          <p class="case-eyebrow">대표 프로젝트 01</p>
           <h1 id="caseTitle">여행더치</h1>
           <p class="case-hero__tagline">대충 적은 여행 메모를<br>바로 나눠 낼 금액으로</p>
-          <p class="case-hero__intro">메모나 영수증 사진을 넣으면 AI가 지출 항목으로 나누고, 환율을 적용해 1인당 낼 금액까지 계산하는 여행 정산 앱입니다.</p>
+          <p class="case-hero__intro">메모나 영수증 사진을 넣으면 AI가 지출을 정리하고, 환율까지 적용해 1인당 낼 금액을 계산합니다.</p>
+          <div class="case-links"><a class="go" href="https://play.google.com/store/apps/details?id=com.yunhu.traveldutch" target="_blank" rel="noreferrer">앱 받기</a><a href="https://github.com/YunhuPark/smart-travel-calc" target="_blank" rel="noreferrer">GitHub ↗</a></div>
         </div>
         <figure class="case-hero__visual case-hero__visual--demo"><video src="/assets/media/travel-dutch.mp4" poster="/assets/images/travel-dutch.webp" muted loop playsinline preload="metadata" aria-label="여행 메모를 붙여넣으면 지출로 정리되고 1인당 낼 금액이 나오는 화면"></video></figure>
       </section>
 
       <dl class="case-meta" aria-label="프로젝트 개요">
-        <div class="case-meta__item"><dt>역할</dt><dd>1인 기획 · 설계<br>구현 · 스토어 출시</dd></div>
-        <div class="case-meta__item"><dt>기술</dt><dd>Next.js · TypeScript<br>Capacitor · Gemini API</dd></div>
-        <div class="case-meta__item"><dt>상태</dt><dd>Google Play 출시<br>외부 플랫폼 입점 제안</dd></div>
+        <div class="case-meta__item"><dt>역할</dt><dd>혼자 기획 · 개발 · 출시</dd></div>
+        <div class="case-meta__item"><dt>기술</dt><dd>Next.js · Capacitor · Gemini API</dd></div>
       </dl>
 
-      <div class="case-story-grid">
-        <section class="case-box" aria-labelledby="goalTitle">
-          <span class="case-box__index">01 / 문제</span>
-          <h2 id="goalTitle">여행 지출은 가계부 형식으로 남지 않는다</h2>
-          <p>여행 중에는 지출을 메신저에 대충 적거나 영수증만 챙겨 두기 쉽습니다. 돌아와 정산하려면 항목을 다시 옮겨 적고, 나라마다 다른 돈을 원화로 바꾸고, 사람 수로 나눠야 합니다.</p>
-          <p>여행더치는 적어 둔 그대로 붙여넣는 것부터 1인당 금액까지를 한 흐름으로 잇습니다.</p>
-        </section>
-        <section class="case-box" aria-labelledby="roleTitle">
-          <span class="case-box__index">02 / 맡은 일</span>
-          <h2 id="roleTitle">기획부터 스토어 출시까지</h2>
-          <p>기획, 화면, AI 분석, 앱 포장과 출시까지 혼자 진행했습니다.</p>
-          <ul>
-            <li>메모와 외국어 영수증을 지출 항목으로 바꾸는 AI 규칙을 설계했습니다.</li>
-            <li>웹으로 만든 화면을 Capacitor로 감싸 Android 앱으로 출시했습니다.</li>
-            <li>공개 앱에서 유료 AI가 과하게 호출되지 않도록 서버 한도를 만들었습니다.</li>
-          </ul>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="flowTitle">
-          <span class="case-box__index">03 / 동작 순서</span>
-          <h2 id="flowTitle">메모가 정산이 되는 순서</h2>
-          <ol class="total-steps">
-            <li><b>메모 · 영수증</b><span>글을 붙여넣거나 영수증 사진을 올립니다</span></li>
-            <li><b>AI 분석</b><span>장소, 금액, 화폐, 분류로 나누고 외국어 메뉴는 한국어로 옮깁니다</span></li>
-            <li><b>환율 적용</b><span>외화를 원화로 바꿉니다. 인터넷이 끊기면 마지막으로 받아 둔 환율을 씁니다</span></li>
-            <li><b>더치페이</b><span>인원을 고르면 1인당 낼 금액과 분류별 지출이 나옵니다</span></li>
-          </ol>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="whyTitle">
-          <span class="case-box__index">04 / 문제 해결</span>
-          <h2 id="whyTitle">AI가 숫자를 지어내지 못하게</h2>
-          <p>정산에서는 그럴듯한 답보다 틀렸다고 알려주는 답이 낫습니다. AI의 답과 호출량을 각각 다른 방법으로 제한했습니다.</p>
-          <div class="case-decision-grid">
-            <article class="case-decision">
-              <span class="case-decision__metric">합계가 다르면 다르다고</span>
-              <h3>빈 금액을 ‘조정’ 항목으로 채우지 않기</h3>
-              <p>읽은 항목의 합이 영수증 총액과 다를 때 AI가 임의의 항목으로 숫자를 맞추지 못하게 했습니다. 대신 차이가 얼마인지, 어떤 항목이 불명확한지 요약에 적도록 했습니다. 할인과 일본 면세액은 빼는 금액으로 따로 다룹니다.</p>
-            </article>
-            <article class="case-decision">
-              <span class="case-decision__metric">호출하기 전에 예약</span>
-              <h3>로그인 없는 앱에서 AI 비용 지키기</h3>
-              <p>누구나 쓰는 앱이라 사용자별 제한만으로는 비용을 막기 어렵습니다. 모든 서버가 함께 쓰는 Redis에서 AI를 부르기 전에 호출 횟수를 먼저 차감하고, 한도를 넘거나 Redis가 멈추면 호출하지 않습니다.</p>
-            </article>
-          </div>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="resultTitle">
-          <span class="case-box__index">05 / 결과와 한계</span>
-          <h2 id="resultTitle">출시하고, 다음 제안을 받기까지</h2>
-          <p>Google Play에 출시했고, 배포 5개월 뒤 외부 플랫폼에서 입점 제안을 받았습니다. AI 호출 한도는 여러 요청이 동시에 들어오는 상황까지 자동 테스트로 확인합니다.</p>
-          <p class="case-reflection">영수증 인식 정확도는 아직 수치로 재지 못했습니다. 다음 단계는 실제 영수증 묶음을 만들어 항목과 금액이 얼마나 맞는지 확인하는 것입니다.</p>
-        </section>
-      </div>
-      <footer class="case-footer">
-        <p>앱은 Google Play에서, 구현은 저장소에서 확인할 수 있습니다.</p>
-        <div class="case-footer__links"><a href="https://github.com/YunhuPark/smart-travel-calc" target="_blank" rel="noreferrer">GitHub에서 코드 보기 ↗</a><a href="https://play.google.com/store/apps/details?id=com.yunhu.traveldutch" target="_blank" rel="noreferrer">Google Play에서 보기 ↗</a></div>
-      </footer>
+      <ol class="case-line" aria-label="동작 순서"><li>메모 · 영수증</li><li>AI 분석</li><li>환율 적용</li><li>1인당 금액</li></ol>
+
+      <section class="case-part" aria-labelledby="whyTitle">
+        <h2 id="whyTitle">막혔던 점과 푼 방법</h2>
+        <div class="case-decision-grid">
+          <article class="case-decision">
+            <span class="case-decision__metric">합계가 다르면 다르다고</span>
+            <h3>AI가 숫자를 끼워 맞추지 못하게</h3>
+            <p>영수증 총액과 항목 합계가 다르면 임의로 맞추지 않고, 얼마가 다른지 알려줍니다.</p>
+          </article>
+          <article class="case-decision">
+            <span class="case-decision__metric">부르기 전에 먼저 차감</span>
+            <h3>로그인 없는 앱의 AI 비용 지키기</h3>
+            <p>AI를 부르기 전에 남은 횟수부터 차감하고, 한도를 넘으면 부르지 않습니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="case-part" aria-labelledby="resultTitle">
+        <h2 id="resultTitle">결과</h2>
+        <p>Google Play에 출시했고, 5개월 뒤 외부 플랫폼에서 입점 제안을 받았습니다.</p>
+        <p class="case-limit"><b>남은 일과 한계</b>영수증 인식 정확도는 아직 수치로 재지 못했습니다.</p>
+      </section>
+
       <a class="case-next" href="/projects/hoebusim/" style="--next: #d9541d"><span><small>다음 프로젝트</small><strong>회부심</strong></span><span aria-hidden="true">→</span></a>
     </main>
     <script>
