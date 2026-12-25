@@ -5,7 +5,7 @@
  * 장면: 아바타가 노트북을 들고 있고, 스크롤하면 카메라가 노트북 화면 속으로 들어갑니다.
  *       화면 속 내용은 실제 HTML(#introduction)이라 다 들어가면 그대로 자기소개 섹션이 됩니다.
  * 동작: 고개와 눈이 커서/손가락을 따라가고, 깜빡이고, 음악을 듣듯 몸을 흔들고, 링크 위에서는 눈썹을 올리며 웃습니다.
- * WebGL2를 쓸 수 없으면 캔버스가 투명한 채로 남아 기존 히어로가 그대로 보입니다.
+ * WebGL2를 쓸 수 없으면 정지 이미지(avatar-still.webp)를 대신 보여 줍니다.
  */
 
 import { EYE, LAPTOP, LIGHT } from './avatar-shape.js';
@@ -301,10 +301,10 @@ async function loadShapes() {
 
 async function start(el) {
   const gl = el.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
-  if (!gl) return;
   const hero = el.closest('.intro-section'), panel = hero.querySelector('.intro-screen'), copy = hero.querySelector('.intro-panel');
   const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     || new URLSearchParams(location.search).get('reducedMotion') === '1';
+  if (!gl) { hero.classList.add('has-still'); return; }
   hero.classList.add('has-avatar');
   if (!noMotion) hero.classList.add('is-zoom'); // 스크롤 고정 레이아웃은 CSS가 담당
   const programs = {};
@@ -315,6 +315,7 @@ async function start(el) {
   } catch (error) {
     console.warn('[avatar] 3D 캐릭터를 준비하지 못해 생략합니다.', error);
     hero.classList.remove('has-avatar', 'is-zoom');
+    hero.classList.add('has-still');
     return;
   }
 
