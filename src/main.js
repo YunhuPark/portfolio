@@ -12,11 +12,20 @@ function updateScrollUI() {
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
   if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
+  // 추가 프로젝트부터는 음악 버튼이 글자를 가리지 않게 비켜 줌
+  const more = document.querySelector('.featured-section--more');
+  if (more) document.documentElement.classList.toggle('past-show', more.getBoundingClientRect().top < window.innerHeight * .9);
 
   if (siteHeader && intro) {
     const rect = intro.getBoundingClientRect();
     const visible = window.innerWidth <= 767 ? window.scrollY < 32 : rect.bottom > 0 && rect.top < window.innerHeight;
     siteHeader.classList.toggle('is-visible', visible);
+    // 스크롤 줌이 없는 환경에서도 어두운 자기소개 위에서는 헤더 글자를 밝게
+    const about = document.querySelector('#introduction');
+    if (about && !intro.classList.contains('is-zoom')) {
+      const box = about.getBoundingClientRect();
+      document.documentElement.classList.toggle('in-screen', box.top < 40 && box.bottom > 40);
+    }
   }
 }
 
@@ -32,62 +41,37 @@ window.addEventListener('load', requestScrollUIUpdate, { once: true });
 requestScrollUIUpdate();
 initCardVideoPreviews();
 
+// 대표 프로젝트 영상: 화면에 나오면 저절로 재생, 벗어나면 멈춤
 function initCardVideoPreviews() {
   if (noMotion) return;
 
   document.querySelectorAll('[data-card-preview]').forEach(media => {
     const video = media.querySelector('video');
-    const card = media.closest('.featured-card');
-    if (!video || !card) return;
+    if (!video) return;
+    let wanted = false;
 
-    let pointerOver = false;
-    let focusWithin = false;
-    let shouldPlay = false;
-
-    const playPreview = () => {
-      shouldPlay = true;
-      const playback = video.play();
-      if (playback && typeof playback.then === 'function') {
-        playback.then(() => {
-          if (shouldPlay) media.classList.add('is-playing');
-        }).catch(() => {
-          if (shouldPlay) media.classList.remove('is-playing');
-        });
-      } else {
-        media.classList.add('is-playing');
-      }
+    const play = () => {
+      if (wanted) return;
+      wanted = true;
+      if (video.currentTime > 0) video.currentTime = 0;
+      video.play().then(() => {
+        if (wanted) media.classList.add('is-playing');
+      }).catch(() => { wanted = false; }); // 절전 모드 등으로 막히면 그림이 그대로 보임
     };
-
-    const stopPreview = () => {
-      shouldPlay = false;
+    const stop = () => {
+      wanted = false;
       video.pause();
       media.classList.remove('is-playing');
-      try { video.currentTime = 0; } catch (error) { /* metadata may not be ready yet */ }
     };
 
-    media.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'touch') return;
-      pointerOver = true;
-      playPreview();
-    });
-    media.addEventListener('pointerleave', () => {
-      pointerOver = false;
-      if (!focusWithin) stopPreview();
-    });
-    card.addEventListener('focusin', () => {
-      focusWithin = true;
-      playPreview();
-    });
-    card.addEventListener('focusout', event => {
-      if (card.contains(event.relatedTarget)) return;
-      focusWithin = false;
-      if (!pointerOver) stopPreview();
-    });
-
-    const previewEnd = Number(video.dataset.previewEnd);
-    video.addEventListener('timeupdate', () => {
-      if (shouldPlay && previewEnd > 0 && video.currentTime >= previewEnd) video.currentTime = 0;
-    });
+    // 빔프로젝터에서는 src/projector.js가 장면에 맞춰 알려 줌
+    media.addEventListener('preview:play', play);
+    media.addEventListener('preview:stop', stop);
+    if (media.closest('.is-projecting')) {
+      if (media.closest('.is-live') && media.closest('.is-on-screen')) play();
+      return;
+    }
+    new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : stop()), { threshold: .6 }).observe(media);
   });
 }
 
@@ -125,16 +109,17 @@ function initScrollMotion() {
 
   if (!gsap) return;
   const heroItems = [...document.querySelectorAll('[data-hero-reveal]')];
+  gsap.from('.intro-word span', { yPercent: 34, autoAlpha: 0, duration: 1, stagger: .07, ease: 'power4.out' });
   if (heroItems.length) {
     gsap.from(heroItems, { y: 22, autoAlpha: 0, duration: .8, stagger: .09, delay: .14, ease: 'power3.out' });
   }
 
   if (!ScrollTrigger) return;
-  const reveals = [...document.querySelectorAll('[data-reveal]')];
+  const reveals = [...document.querySelectorAll('[data-reveal]')].filter(element => !element.closest('.is-projecting'));
   reveals.forEach(element => {
     gsap.from(element, {
       y: 24,
-      autoAlpha: 0,
+      opacity: 0, // visibility까지 숨기면 키보드 Tab이 건너뜀
       duration: .72,
       ease: 'power3.out',
       scrollTrigger: { trigger: element, start: 'top 88%', once: true }

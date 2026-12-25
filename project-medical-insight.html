@@ -1,157 +1,77 @@
 <!doctype html>
 <html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Medical Insight Lab case study — 의료 유튜브 공포 소구를 PSM, Fixed Effects, DiD와 robustness checks로 재검증한 인과분석 프로젝트">
-  <meta name="theme-color" content="#11110f">
-  <meta property="og:title" content="Medical Insight Lab — Park Yunhu">
-  <meta property="og:description" content="단순 비교 0.78×에서 PSM 0.65×까지, 교란을 단계적으로 통제하며 방향이 유지되는지 검증한 causal analysis case study.">
-  <meta property="og:type" content="article">
-  <meta property="og:url" content="https://park-yunhu-portfolio.vercel.app/project-medical-insight">
-  <meta name="twitter:card" content="summary">
-  <link rel="canonical" href="https://park-yunhu-portfolio.vercel.app/project-medical-insight">
-  <title>Medical Insight Lab — Park Yunhu</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/styles.css?v=12">
-  <link rel="stylesheet" href="assets/refinements.css?v=15">
-  <script defer src="assets/site.js?v=16"></script>
-</head>
-<body class="case-body">
-  <a class="skip-link" href="#case-main">본문으로 이동</a>
-  <header class="site-header">
-    <a class="wordmark" href="/"><span>PY</span><i>/</i><span>26</span></a>
-    <nav class="site-nav" aria-label="사례 탐색">
-      <a href="/#work">← Selected work</a>
-      <a href="https://github.com/YunhuPark/Medical_Insight_Lab" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </nav>
-    <button class="menu-toggle" type="button" aria-expanded="false">Menu</button>
-  </header>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14181c">
+    <meta name="description" content="Medical Insight Lab — 무서운 제목이 의료 유튜브 조회수를 높이는지 3,713개 영상으로 확인한 개인 데이터 분석">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Medical Insight Lab — 박윤후 포트폴리오">
+    <meta property="og:description" content="Medical Insight Lab — 무서운 제목이 의료 유튜브 조회수를 높이는지 3,713개 영상으로 확인한 개인 데이터 분석">
+    <meta property="og:url" content="https://park-yunhu-portfolio.vercel.app/project-medical-insight">
+    <meta property="og:image" content="https://park-yunhu-portfolio.vercel.app/assets/og/medical-insight.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://park-yunhu-portfolio.vercel.app/project-medical-insight">
+    <title>Medical Insight Lab — 박윤후 포트폴리오</title>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/projects/case-study.css">
+  </head>
+  <body class="case-page">
+    <header class="case-header">
+      <nav class="case-header__inner" aria-label="상세 페이지 내비게이션">
+        <a class="case-wordmark" href="/#top"><strong>박윤후</strong><span>AI Engineer</span></a>
+        <a class="case-back" href="/#story">← 프로젝트 목록</a>
+      </nav>
+    </header>
+    <main class="case-main">
+      <section class="case-hero" aria-labelledby="caseTitle">
+        <div class="case-hero__copy">
+          <p class="case-eyebrow">관련 연구</p>
+          <h1 id="caseTitle">Medical Insight Lab</h1>
+          <p class="case-hero__tagline">무서운 제목이<br>정말 조회수를 높일까</p>
+          <p class="case-hero__intro">의료 유튜브 영상 3,713개로 무서운 표현과 조회수의 관계를 분석한 개인 프로젝트입니다.</p>
+          <div class="case-links"><a class="go" href="https://medicalinsightlab-n598heosmpwubhkfyhjksm.streamlit.app" target="_blank" rel="noreferrer">대시보드 열기</a><a href="https://github.com/YunhuPark/Medical_Insight_Lab" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+          <p class="case-links__note">대시보드가 쉬고 있으면 파란 버튼(Yes, get this app back up!)을 누르고 1분쯤 기다려 주세요.</p>
+        </div>
+        <figure class="case-hero__visual case-hero__visual--demo"><img src="/assets/images/medical-insight.webp" alt="무서운 제목을 쓴 영상의 조회수가 그냥 비교하면 0.78배, 영상 나이를 보정하면 0.56배, 비슷한 영상끼리 비교하면 0.65배인 막대그래프"></figure>
+      </section>
 
-  <main id="case-main">
-    <section class="case-hero">
-      <div class="case-topline"><span>CASE STUDY / 03</span><span>CAUSAL ANALYSIS · DATA SCIENCE</span></div>
-      <div class="case-title">
-        <span class="case-no">03 — HYPOTHESIS TO EVIDENCE</span>
-        <h1>MEDICAL<br>INSIGHT</h1>
-        <p>“공포 제목이 조회수를 높인다”는 직관을 단순 비교에서 끝내지 않고, 교란변수와 하위집단을 통제해 결론을 다시 검증했습니다.</p>
-      </div>
-      <div class="case-hero-meta">
-        <div><small>TYPE</small><span>Personal Data Project</span></div>
-        <div><small>ROLE</small><span>Collection · Analysis · Dashboard</span></div>
-        <div><small>METHOD</small><span>PSM · Fixed Effects · DiD</span></div>
-        <div><small>STACK</small><span>Python · pandas · statsmodels · Streamlit</span></div>
-      </div>
-    </section>
+      <dl class="case-meta" aria-label="프로젝트 개요">
+        <div class="case-meta__item"><dt>기술</dt><dd>Python · pandas · statsmodels · Streamlit</dd></div>
+        <div class="case-meta__item"><dt>데이터</dt><dd>영상 3,713개 · 채널 1,220개 · 댓글 19,232개</dd></div>
+      </dl>
 
-    <section class="case-content">
-      <div class="case-lead">
-        <span class="label">Core question</span>
-        <blockquote>공포 키워드와 조회수의 음의 관계는 진짜인가, 채널 규모와 영상 나이가 만든 착시인가?</blockquote>
-      </div>
-
-      <section class="case-section">
-        <span class="label">Problem</span>
-        <div>
-          <h2>방향은 보였지만 원인은 알 수 없었습니다.</h2>
-          <p>단순 비교에서 공포 키워드를 쓴 의료 영상의 조회수 중앙값은 미사용 영상의 <strong>0.78배</strong>였습니다(Mann-Whitney p=.033). 방향은 뚜렷했지만, 오래된 영상과 대형 채널이 공포 표현을 더 많이 썼다면 이 차이를 제목 효과라고 결론내릴 수 없었습니다.</p>
+      <section class="case-part" aria-labelledby="resultTitle">
+        <h2 id="resultTitle">무서운 제목이 조회수를 높인다는 근거는 없었다</h2>
+        <p>조건을 맞춰 비교해도 무서운 표현을 쓴 영상의 조회수가 더 낮은 쪽이었습니다.</p>
+        <p class="case-limit"><b>남은 일과 한계</b>같은 채널 안에서는 차이가 뚜렷하지 않아, 모든 채널에 해당한다고 말할 수는 없습니다.</p>
+        <ol class="case-facts"><li><span>영상 나이를 맞추면</span><b>0.56배</b></li><li><span>비슷한 영상끼리</span><b>0.65배</b></li><li><span>같은 채널 안에서</span><b>뚜렷한 차이 없음</b></li><li><span>코로나19 전후</span><b>판단할 수 없음</b></li></ol>
+        <div class="case-shots">
+          <figure><a href="/assets/images/insight-psm.webp" target="_blank" rel="noreferrer"><img src="/assets/images/insight-psm.webp" width="1600" height="546" loading="lazy" decoding="async" alt="비슷한 영상끼리 짝지어 비교한 그래프 세 개. 채널 규모 차이가 0.104에서 0.037로 줄었고, 조회수는 0.65배이며 95% 신뢰구간은 0.45에서 0.90"></a><figcaption>비슷한 영상끼리 비교한 결과. 누르면 크게 볼 수 있습니다</figcaption></figure>
+          <figure><a href="/assets/images/insight-did.webp" target="_blank" rel="noreferrer"><img src="/assets/images/insight-did.webp" width="1600" height="977" loading="lazy" decoding="async" alt="코로나19 전후를 비교한 그래프 여섯 개. 변화는 +3.4%이고 95% 신뢰구간은 −20.8%에서 +34.7%로 0을 포함"></a><figcaption>코로나19 전후를 비교한 결과. 누르면 크게 볼 수 있습니다</figcaption></figure>
         </div>
       </section>
 
-      <section class="case-section">
-        <span class="label">Data</span>
-        <div>
-          <h2>분석 단위를 확장하고 교란요인을 수집했습니다.</h2>
-          <div class="case-metrics">
-            <div class="case-metric"><strong>3,713</strong><small>분석 영상</small></div>
-            <div class="case-metric"><strong>1,220</strong><small>채널</small></div>
-            <div class="case-metric"><strong>19,232</strong><small>수집 댓글</small></div>
-            <div class="case-metric"><strong>37</strong><small>질환 카테고리</small></div>
-          </div>
-          <p>영상 나이, 채널 구독자 규모, Shorts 여부, 채널 유형을 추가해 공포 키워드와 조회수 사이의 관계를 단계적으로 다시 확인했습니다.</p>
+      <section class="case-part" aria-labelledby="whyTitle">
+        <h2 id="whyTitle">확인하며 배운 것</h2>
+        <div class="case-decision-grid">
+          <article class="case-decision">
+            <span class="case-decision__metric">0.65배 → 0.71배</span>
+            <h3>계산 방법을 바꿔 다시 확인</h3>
+            <p>다른 방식으로 계산하면 차이가 약해지고, 통계적으로도 뚜렷하지 않았습니다(p=.068).</p>
+          </article>
+          <article class="case-decision">
+            <span class="case-decision__metric">−20.8% ~ +34.7%</span>
+            <h3>범위가 넓으면 판단하지 않기</h3>
+            <p>코로나19 전후 비교는 오차 범위가 너무 넓어, 판단할 수 없다고 적었습니다.</p>
+          </article>
         </div>
       </section>
 
-      <section class="case-section">
-        <span class="label">Decision</span>
-        <div>
-          <h2>분석 방법마다 다른 질문을 맡겼습니다.</h2>
-          <h3>Age adjustment</h3><p>오래 업로드된 영상이 조회수를 더 많이 누적한 효과를 분리하기 위해 영상 나이를 보정했습니다.</p>
-          <h3>Propensity Score Matching</h3><p>공포 표현 사용 집단과 미사용 집단의 채널 규모와 영상 특성 차이를 줄였습니다.</p>
-          <h3>Channel fixed effects</h3><p>채널 고유의 브랜드 영향력을 통제하고 같은 채널 내부에서 제목 표현의 차이를 확인했습니다.</p>
-          <h3>Difference-in-Differences</h3><p>COVID-19라는 외생적 사건 전후에 공포 표현 효과가 달라졌는지 검토했습니다.</p>
-        </div>
-      </section>
-
-      <section class="case-section">
-        <span class="label">Result</span>
-        <div>
-          <h2>교란을 걷어낼수록 효과는 오히려 또렷해졌습니다.</h2>
-          <div class="case-visual">
-            <div class="preview-stage">
-              <div class="analysis-compare">
-                <p><span>NAIVE</span><b class="negative" style="--size:100%"></b><strong>0.78×</strong></p>
-                <p><span>AGE ADJ.</span><b class="negative" style="--size:71%"></b><strong>0.56×</strong></p>
-                <p><span>PSM</span><b class="negative" style="--size:83%"></b><strong>0.65×</strong></p>
-              </div>
-              <blockquote>세 방법이 같은 방향을 가리키는지가 관건이었습니다.</blockquote>
-            </div>
-          </div>
-          <ul>
-            <li>영상 나이를 보정하자(VPD) 0.56배로 오히려 강해짐 (p&lt;.001)</li>
-            <li>PSM에서 채널 규모까지 통제한 뒤에도 0.65배로 유지 (95% CI 0.45–0.90, Wilcoxon p=.036)</li>
-            <li>채널 고정효과에서는 같은 채널 내부 효과가 유의하지 않음</li>
-            <li>Medical Pro 채널 하위집단에서는 0.83배의 감소 방향</li>
-            <li>pre-COVID 표본을 보완한 DiD에서는 +3.4%, 비유의로 수렴해 초기 큰 효과 추정이 표본 부족에 민감했음을 확인</li>
-          </ul>
-          <figure class="case-shot case-shot-wide"><div class="shot-scroll"><img src="assets/insight/insight-psm.png?v=2" width="1600" height="547" class="zoomable-image" loading="lazy" decoding="async" alt="성향점수매칭 3패널 그래프. 성향 점수 분포의 공통 지지 구간, 채널 규모 균형이 매칭 전 0.104에서 후 0.037로 개선, 매칭 후 조회수 비교에서 ATT 0.65배 95% CI 0.45에서 0.90" tabindex="0" role="button" aria-label="성향점수매칭 분석 그래프 확대 보기"></div><figcaption><span>PSM · 채널 규모 통제 후 공포 키워드 효과</span><strong>ATT 0.65× · p=.036</strong></figcaption></figure>
-          <figure class="case-shot case-shot-wide"><div class="shot-scroll"><img src="assets/insight/insight-did.png?v=1" width="1600" height="977" class="zoomable-image" loading="lazy" decoding="async" alt="COVID-19 자연실험 6패널 그래프. 좌하단 Difference-in-Differences 패널에서 DiD +0.0335, 즉 +3.4%이며 Bootstrap 95% CI는 -20.8%에서 +34.7%로 0을 포함" tabindex="0" role="button" aria-label="COVID-19 자연실험 DiD 그래프 확대 보기"></div><figcaption><span>DiD · COVID-19 전후 자연실험</span><strong>+3.4% · CI가 0을 포함</strong></figcaption></figure>
-          <div class="case-note"><strong>CI를 함께 봅니다.</strong> DiD 점추정은 +3.4%지만 Bootstrap 95% CI가 <code>[−20.8%, +34.7%]</code>로 0을 넉넉히 포함합니다. 방향을 주장할 수 없는 구간이므로 “효과 없음”이 아니라 “이 표본으로는 판정 불가”로 남겼습니다.</div>
-        </div>
-      </section>
-
-      <section class="case-section">
-        <span class="label">Robustness</span>
-        <div>
-          <h2>결론뿐 아니라 비교 방식 자체도 다시 검증했습니다.</h2>
-          <ul>
-            <li>PSM 매칭을 logit-scale caliper(0.2 × SD of logit propensity score)로 보강</li>
-            <li>주요 공변량의 매칭 전후 SMD를 재계산해 balance를 수치로 점검 — 채널 규모 0.104→0.037, 영상 나이 0.229→0.013, 제목 길이 0.126→0.035로 기준선 0.1 아래가 됐습니다. 다만 제목의 숫자 포함 여부는 0.037→0.106으로 오히려 기준선을 소폭 넘어 남았습니다</li>
-            <li>성향점수 추정 구현(scikit-learn → numpy)을 바꿔 다시 돌리면 방향은 같지만 배율이 0.65배에서 0.71배로, Wilcoxon p가 .036에서 .068로 달라져, PSM 추정치는 구현에 민감함을 확인했습니다</li>
-            <li>선험적 공포 키워드 목록을 TF-IDF 기반 데이터 검증으로 보완하고, 시간 변화 추적을 위한 panel snapshot collector 추가</li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="case-section">
-        <span class="label">Limits</span>
-        <div>
-          <h2>인과추론도 관찰 데이터의 한계를 넘지는 못합니다.</h2>
-          <p>댓글 수집 범위, 측정되지 않은 교란변수, Shorts 추천 알고리즘, PSM 매칭 후 외적 타당성의 제한을 함께 기록했습니다. 결과는 “모든 의료 채널에서 공포 표현이 항상 역효과”라는 주장이 아니라, 단순 상관관계의 해석이 위험하다는 근거로 제한했습니다.</p>
-        </div>
-      </section>
-
-      <section class="case-section"><span class="label">Troubleshooting</span><div><h2>숫자가 어느 분석에서 나왔는지부터 다시 확인했습니다.</h2><h3>이전 분석의 수치가 남은 문서</h3><p><strong>증상</strong> 분석을 다시 돌린 뒤에도 문서 다섯 곳에 이전(v1) 데이터의 수치가 남아 있었습니다. <strong>해결</strong> 현재 데이터로 다시 계산해 단순 비교·나이 보정 수치를 정정하고, 커밋에 “v1 잔재이며 v2 결과가 아님”이라고 명시했습니다.</p></div></section>
-
-      <section class="case-section">
-        <span class="label">Learning</span>
-        <div>
-          <h2>같은 숫자라도 어떻게 비교했는지가 결론을 정합니다.</h2>
-          <p>설득력 있는 수치보다 올바른 비교 대상을 만드는 과정이 중요하다는 점, 그리고 한 가지 방법의 결과를 결론으로 삼지 않고 여러 설계가 같은 방향을 가리키는지 확인해야 한다는 점을 배웠습니다.</p>
-          <div class="case-links">
-            <a class="text-link" href="https://github.com/YunhuPark/Medical_Insight_Lab" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
-            <a class="text-link" href="https://medicalinsightlab-n598heosmpwubhkfyhjksm.streamlit.app" target="_blank" rel="noopener noreferrer">Streamlit dashboard ↗</a>
-          </div>
-          <p class="link-note">Streamlit Community Cloud는 접속이 없으면 앱을 재웁니다. 잠들어 있으면 첫 화면에서 <em>“Yes, get this app back up!”</em>을 누르고 1분쯤 기다리면 기동합니다.</p>
-        </div>
-      </section>
-    </section>
-
-    <a class="next-project" href="/#research">
-      <small>CONTINUE TO</small>
-      <strong>RESEARCH &amp; ADDITIONAL WORK</strong>
-      <span>↗</span>
-    </a>
-  </main>
-</body>
+      <a class="case-next" href="/project-medi-matrix" style="--next: #0a5c66"><span><small>프로젝트로 돌아가기</small><strong>Medi-Matrix</strong></span><span aria-hidden="true">→</span></a>
+    </main>
+  </body>
 </html>

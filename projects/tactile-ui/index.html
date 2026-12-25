@@ -3,8 +3,16 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f0f1ed">
+    <meta name="theme-color" content="#14181c">
     <meta name="description" content="Tactile UI의 문제 정의, 내 기여, 구현 원칙과 검증 결과를 소개합니다">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Tactile UI — 박윤후 포트폴리오">
+    <meta property="og:description" content="Tactile UI의 문제 정의, 내 기여, 구현 원칙과 검증 결과를 소개합니다">
+    <meta property="og:url" content="https://park-yunhu-portfolio.vercel.app/projects/tactile-ui">
+    <meta property="og:image" content="https://park-yunhu-portfolio.vercel.app/assets/og/tactile-ui.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <title>Tactile UI — 박윤후 포트폴리오</title>
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="stylesheet" href="/styles.css">
@@ -20,65 +28,49 @@
     <main class="case-main">
       <section class="case-hero" aria-labelledby="caseTitle">
         <div class="case-hero__copy">
-          <p class="case-eyebrow">04 / CASE STUDY · AI DEVELOPER TOOLS</p>
+          <p class="case-eyebrow">대표 프로젝트 05</p>
           <h1 id="caseTitle">Tactile UI</h1>
           <p class="case-hero__tagline">AI가 만든 모바일 화면에<br>움직임과 감각을 더하다</p>
-          <p class="case-hero__intro">AI 코딩 에이전트가 만드는 획일적인 모바일 UI에 스프링 모션·햅틱·제스처를 적용하도록 돕는 Flutter·React Native UX 하네스입니다.</p>
+          <p class="case-hero__intro">AI가 만든 밋밋한 앱 화면에 움직임, 진동, 손가락 동작을 더해 주는 오픈소스입니다.</p>
+          <div class="case-links"><a class="go" href="https://tactile-ui-gules.vercel.app" target="_blank" rel="noreferrer">써 보기</a><a href="https://www.npmjs.com/package/tactile-ui" target="_blank" rel="noreferrer">npm ↗</a><a href="https://github.com/YunhuPark/tactile-ui" target="_blank" rel="noreferrer">GitHub ↗</a></div>
         </div>
-        <figure class="case-hero__visual"><img src="/assets/images/tactile-ui.webp" alt="Tactile UI 앱 아이디어 입력 화면과 모바일 UI 목업"></figure>
+        <figure class="case-hero__visual case-hero__visual--demo"><video src="/assets/media/tactile-ui.mp4" poster="/assets/images/tactile-home.webp" muted loop playsinline preload="metadata" aria-label="Tactile UI 웹사이트의 폰 화면에서 금액을 채우고 밀어서 송금하는 모습"></video></figure>
       </section>
 
       <dl class="case-meta" aria-label="프로젝트 개요">
-        <div class="case-meta__item"><dt>PROVIDES</dt><dd>모션 36종 · 스타터 키트 8종<br>Director 기법 22종</dd></div>
-        <div class="case-meta__item"><dt>PLATFORMS</dt><dd>Flutter · React Native<br>Expo</dd></div>
-        <div class="case-meta__item"><dt>FOCUS</dt><dd>Motion · Haptics<br>Gestures · Mobile UX</dd></div>
+        <div class="case-meta__item"><dt>역할</dt><dd>템플릿 · 설치 명령어 · 웹 도구 구현</dd></div>
+        <div class="case-meta__item"><dt>지원 환경</dt><dd>Flutter · React Native · Expo</dd></div>
       </dl>
 
-      <div class="case-story-grid">
-        <section class="case-box" aria-labelledby="goalTitle">
-          <span class="case-box__index">01 / PROJECT GOAL</span>
-          <h2 id="goalTitle">모바일 AI Slop을 줄이기</h2>
-          <p>AI 코딩 에이전트가 빠르게 만든 모바일 UI는 화면은 그럴듯해도 모션·터치 피드백·제스처가 빠져 밋밋하게 느껴질 수 있습니다.</p>
-          <p>Tactile UI는 이를 보완할 모바일 UX 규칙과 재사용 가능한 모션·스타터 키트를 제공합니다.</p>
-        </section>
-        <section class="case-box" aria-labelledby="roleTitle">
-          <span class="case-box__index">02 / ROLE &amp; CONTRIBUTION</span>
-          <h2 id="roleTitle">템플릿부터 Director까지 구현</h2>
-          <p>Flutter·React Native 템플릿, CLI, 웹 쇼케이스와 AI App Director를 구현했습니다.</p>
-          <ul>
-            <li>Flutter·React Native용 규칙과 에이전트 스킬을 만들었습니다.</li>
-            <li>초기화·추가·스캐폴드·목록을 위한 CLI를 구현했습니다.</li>
-            <li>웹 쇼케이스와 AI App Director를 구현했습니다.</li>
-          </ul>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="whyTitle">
-          <span class="case-box__index">03 / APPROACH · WHY</span>
-          <h2 id="whyTitle">한 번의 프롬프트보다 재사용 가능한 규칙으로</h2>
-          <p>화면마다 모션을 즉흥적으로 요청하기보다, 에이전트가 반복해서 적용할 수 있는 규칙·스킬·템플릿으로 묶는 접근입니다.</p>
-          <div class="case-decision-grid">
-            <article class="case-decision">
-              <span class="case-decision__metric">36 motions · 22 techniques</span>
-              <h3>여러 플랫폼에서 재사용</h3>
-              <p>2026-12-18 기준 Flutter와 React Native 모션 36종, 스타터 키트 8종, AI App Director 기법 22종을 제공합니다. Gooey Segmented Control과 부채꼴 카드 스택이 최근 추가됐고, 관련 PR은 CI 체크를 통과해 main에 머지됐습니다.</p>
-            </article>
-            <article class="case-decision">
-              <span class="case-decision__metric">0 third-party deps</span>
-              <h3>Flutter 템플릿 의존성 최소화</h3>
-              <p>Flutter 템플릿은 서드파티 패키지에 의존하지 않는 형태로 구성했습니다.</p>
-            </article>
-          </div>
-        </section>
-        <section class="case-box case-box--wide" aria-labelledby="resultTitle">
-          <span class="case-box__index">04 / OUTCOME &amp; RETROSPECTIVE</span>
-          <h2 id="resultTitle">설치해 쓸 수 있는 오픈소스로 배포</h2>
-          <p>Flutter analyze 경고 0건과 React Native strict TypeScript·Jest 검사를 통과한 템플릿과 규칙을 제공합니다. npm 패키지로 배포해 설치해 쓸 수 있습니다.</p>
-          <p class="case-reflection">다음 단계는 실제 프로젝트 적용 사례와 피드백 수집, 그리고 SwiftUI 확장입니다.</p>
-        </section>
-      </div>
-      <footer class="case-footer">
-        <p>템플릿, CLI와 검증 명령은 저장소에서 더 자세히 확인할 수 있습니다.</p>
-        <div class="case-footer__links"><a href="https://www.npmjs.com/package/tactile-ui" target="_blank" rel="noreferrer">npm 패키지 ↗</a><a href="https://github.com/YunhuPark/tactile-ui" target="_blank" rel="noreferrer">GitHub에서 코드와 구현 보기 ↗</a></div>
-      </footer>
+      <section class="case-part" aria-labelledby="whyTitle">
+        <h2 id="whyTitle">막혔던 점과 푼 방법</h2>
+        <div class="case-decision-grid">
+          <article class="case-decision">
+            <span class="case-decision__metric">움직임 49종 · 기법 44종</span>
+            <h3>매번 부탁하지 않고 골라 쓰기</h3>
+            <p>AI에게 새로 부탁할 때마다 결과가 달라져서, 다시 쓸 수 있는 규칙과 템플릿으로 묶었습니다.</p>
+          </article>
+          <article class="case-decision">
+            <span class="case-decision__metric">외부 패키지 0개</span>
+            <h3>파일만 넣으면 바로 동작</h3>
+            <p>Flutter 템플릿은 다른 패키지를 설치하지 않아도 됩니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="case-part" aria-labelledby="resultTitle">
+        <h2 id="resultTitle">결과</h2>
+        <p>npm에 배포했고, Flutter와 React Native 코드 검사를 통과했습니다.</p>
+        <p class="case-limit"><b>남은 일과 한계</b>실제 앱에 적용한 사례를 모으는 일이 남아 있습니다.</p>
+      </section>
+
+      <a class="case-next" href="/projects/shorts-studio/" style="--next: #702230"><span><small>다음 프로젝트</small><strong>Shorts Studio</strong></span><span aria-hidden="true">→</span></a>
     </main>
+    <script>
+      // 영상은 저절로 재생. 기기에서 "동작 줄이기"를 켠 사람에게는 재생 버튼만 보임
+      const demo = document.querySelector('.case-hero__visual--demo video');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) demo.controls = true;
+      else demo.play().catch(() => { demo.controls = true; });
+    </script>
   </body>
 </html>

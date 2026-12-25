@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#14181c">
+    <meta name="description" content="여행더치 — 여행 메모와 영수증 사진을 AI가 지출로 정리하고 1인당 낼 금액까지 계산하는 Android 앱">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="여행더치 — 박윤후 포트폴리오">
+    <meta property="og:description" content="여행더치 — 여행 메모와 영수증 사진을 AI가 지출로 정리하고 1인당 낼 금액까지 계산하는 Android 앱">
+    <meta property="og:url" content="https://park-yunhu-portfolio.vercel.app/projects/travel-dutch">
+    <meta property="og:image" content="https://park-yunhu-portfolio.vercel.app/assets/og/travel-dutch.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>여행더치 — 박윤후 포트폴리오</title>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/projects/case-study.css">
+  </head>
+  <body class="case-page">
+    <header class="case-header">
+      <nav class="case-header__inner" aria-label="상세 페이지 내비게이션">
+        <a class="case-wordmark" href="/#top"><strong>박윤후</strong><span>AI Engineer</span></a>
+        <a class="case-back" href="/#story">← 프로젝트 목록</a>
+      </nav>
+    </header>
+    <main class="case-main">
+      <section class="case-hero" aria-labelledby="caseTitle">
+        <div class="case-hero__copy">
+          <p class="case-eyebrow">대표 프로젝트 01</p>
+          <h1 id="caseTitle">여행더치</h1>
+          <p class="case-hero__tagline">대충 적은 여행 메모를<br>바로 나눠 낼 금액으로</p>
+          <p class="case-hero__intro">메모나 영수증 사진을 넣으면 AI가 지출을 정리하고, 환율까지 적용해 1인당 낼 금액을 계산합니다.</p>
+          <div class="case-links"><a class="go" href="https://play.google.com/store/apps/details?id=com.yunhu.traveldutch" target="_blank" rel="noreferrer">앱 받기</a><a href="https://github.com/YunhuPark/smart-travel-calc" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+        </div>
+        <figure class="case-hero__visual case-hero__visual--demo"><video src="/assets/media/travel-dutch.mp4" poster="/assets/images/travel-dutch.webp" muted loop playsinline preload="metadata" aria-label="여행 메모를 붙여넣으면 지출로 정리되고 1인당 낼 금액이 나오는 화면"></video></figure>
+      </section>
+
+      <dl class="case-meta" aria-label="프로젝트 개요">
+        <div class="case-meta__item"><dt>역할</dt><dd>혼자 기획 · 개발 · 출시</dd></div>
+        <div class="case-meta__item"><dt>기술</dt><dd>Next.js · Capacitor · Gemini API</dd></div>
+      </dl>
+
+      <ol class="case-line" aria-label="동작 순서"><li>메모 · 영수증</li><li>AI 분석</li><li>환율 적용</li><li>1인당 금액</li></ol>
+
+      <section class="case-part" aria-labelledby="whyTitle">
+        <h2 id="whyTitle">막혔던 점과 푼 방법</h2>
+        <div class="case-decision-grid">
+          <article class="case-decision">
+            <span class="case-decision__metric">합계가 다르면 다르다고</span>
+            <h3>AI가 숫자를 끼워 맞추지 못하게</h3>
+            <p>영수증 총액과 항목 합계가 다르면 임의로 맞추지 않고, 얼마가 다른지 알려줍니다.</p>
+          </article>
+          <article class="case-decision">
+            <span class="case-decision__metric">부르기 전에 먼저 차감</span>
+            <h3>로그인 없는 앱의 AI 비용 지키기</h3>
+            <p>AI를 부르기 전에 남은 횟수부터 차감하고, 한도를 넘으면 부르지 않습니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="case-part" aria-labelledby="resultTitle">
+        <h2 id="resultTitle">결과</h2>
+        <p>Google Play에 출시했고, 5개월 뒤 외부 플랫폼에서 입점 제안을 받았습니다.</p>
+        <p class="case-limit"><b>남은 일과 한계</b>영수증 인식 정확도는 아직 수치로 재지 못했습니다.</p>
+      </section>
+
+      <a class="case-next" href="/projects/hoebusim/" style="--next: #d9541d"><span><small>다음 프로젝트</small><strong>회부심</strong></span><span aria-hidden="true">→</span></a>
+    </main>
+    <script>
+      // 영상은 저절로 재생. 기기에서 "동작 줄이기"를 켠 사람에게는 재생 버튼만 보임
+      const demo = document.querySelector('.case-hero__visual--demo video');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) demo.controls = true;
+      else demo.play().catch(() => { demo.controls = true; });
+    </script>
+  </body>
+</html>
