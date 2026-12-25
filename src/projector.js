@@ -30,7 +30,7 @@ function project(gl) {
     const number = document.createElement('span'), name = document.createElement('b');
     button.type = 'button';
     number.textContent = String(i + 1).padStart(2, '0');
-    name.textContent = slide.querySelector('h3').textContent;
+    name.textContent = slide.querySelector('.featured-card__name').textContent;
     button.append(number, name);
     button.addEventListener('click', () => scrollTo({ top: section.offsetTop + trackAt(i), behavior: 'smooth' }));
     reel.append(button);
@@ -43,7 +43,7 @@ function project(gl) {
   let hovering = false, resting = 0;
   slides.forEach(slide => {
     const media = slide.querySelector('.featured-card__media');
-    const label = '사례 자세히 보기 →';
+    const label = '사례 보기 →';
     media.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse') return;
       const box = stage.getBoundingClientRect();
