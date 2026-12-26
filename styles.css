@@ -45,6 +45,8 @@ button { font: inherit; }
 @font-face { font-family: 'Anton Yunhu'; src: url('assets/fonts/anton-yunhu.woff2') format('woff2'); font-display: swap; }
 /* 첫 화면 색은 여기서만 바꾸면 됨: 배경, 가운데 밝은 부분, 이름 글자, 본문·버튼, 버튼 글자 */
 .home { --ground: #14181c; --glow: #2c353c; --word: #f0eee8; --ink: #f0eee8; --on-ink: #14181c; }
+/* PC에서는 글자가 화면을 꽉 채워 밝은 색이 눈부시므로 배경에 가라앉힌다 */
+@media (min-width: 768px) { .home { --word: #46525b; } }
 /* --panel: 왼쪽 아래 버튼이 차지하는 높이. 뒤의 큰 이름은 이 위까지만 내려옴 */
 .intro-section { --panel: calc(48px + clamp(16px, 2.4vw, 30px) + 26px); position: relative; z-index: 5; background: var(--ground); color: var(--ink); }
 .intro-stage { position: relative; overflow-x: clip; background: radial-gradient(ellipse 46% 62% at 50% 50%, var(--glow), transparent 78%); }
