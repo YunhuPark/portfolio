@@ -393,3 +393,7 @@ html:has(.is-projecting) { scroll-padding-top: 0; }
 .music-toggle b:nth-child(1) { transform: scaleY(.5); }
 .music-toggle b:nth-child(2) { transform: scaleY(1); }
 .music-toggle b:nth-child(3) { transform: scaleY(.68); }
+
+/* 오프닝: 아바타의 눈 속 공간 (src/opening.js) */
+.intro-world { position: absolute; z-index: 6; top: 0; left: 0; width: 100%; height: 100svh; visibility: hidden; opacity: 0; pointer-events: none; }
+.is-opening .site-header, .is-opening .intro-panel > *, .is-opening .music-toggle { opacity: 0 !important; pointer-events: none; }
