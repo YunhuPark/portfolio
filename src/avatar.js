@@ -1,7 +1,7 @@
 /*
  * 히어로의 3D 캐릭터 — 3D 라이브러리 없이 WebGL2로만 그립니다.
  *
- * 얼굴·머리·노트북은 avatar-shape.js가 웹 워커에서 만들고, 손·옷은 avatar-body.bin에서 읽습니다. 여기서는 그 메시를 매 프레임 돌려 그립니다.
+ * 형태는 미리 만들어 둔 avatar-head.bin(얼굴·머리·노트북)과 avatar-body.bin(손·옷)에서 읽습니다. 여기서는 그 메시를 매 프레임 돌려 그립니다.
  * 장면: 아바타가 노트북을 들고 있고, 스크롤하면 카메라가 노트북 화면 속으로 들어갑니다.
  *       화면 속 내용은 실제 HTML(#introduction)이라 다 들어가면 그대로 자기소개 섹션이 됩니다.
  * 동작: 고개와 눈이 커서/손가락을 따라가고, 깜빡이고, 음악을 듣듯 몸을 흔들고, 링크 위에서는 눈썹을 올리며 웃습니다.
@@ -257,24 +257,13 @@ void main(){
 }
 
 // ── 실행 ─────────────────────────────────────────────────────
-// 형태 계산은 워커에서. 워커를 못 쓰는 환경이면 이 스레드에서 계산
-function buildShapes() {
-  return new Promise((resolve, reject) => {
-    const here = () => import('./avatar-shape.js').then(shape => resolve(shape.build())).catch(reject);
-    try {
-      const worker = new Worker(new URL('./avatar-shape.js', import.meta.url), { type: 'module' });
-      worker.onmessage = event => { resolve(event.data); worker.terminate(); };
-      worker.onerror = event => { event.preventDefault(); worker.terminate(); here(); };
-      worker.postMessage('build');
-    } catch { here(); }
-  });
-}
-
-// 재킷·소매·손은 미리 만들어 둔 파일에서 읽음 (MakeHuman CC0 인체 모델에 천 시뮬레이션으로 옷을 입힌 것)
+// 형태는 미리 만들어 둔 파일에서 읽음 (접속할 때 계산하면 PC에서도 4초쯤 걸림)
+// avatar-head.bin: 얼굴·머리·헤드폰·노트북. avatar-shape.js를 고친 뒤 scripts/build-avatar.mjs로 다시 만듦
+// avatar-body.bin: 재킷·소매·손 (MakeHuman CC0 인체 모델에 천 시뮬레이션으로 옷을 입힌 것)
 // gzip 안에 [머리말 길이][머리말 JSON][성분별 차이값]. 차이를 더해 원래 값으로 되돌림
-async function loadBody() {
-  const file = await fetch(new URL('../assets/media/avatar-body.bin', import.meta.url));
-  if (!file.ok) throw new Error(`avatar-body.bin ${file.status}`);
+async function loadParts(name) {
+  const file = await fetch(new URL(`../assets/media/${name}.bin`, import.meta.url));
+  if (!file.ok) throw new Error(`${name}.bin ${file.status}`);
   const data = new Uint8Array(await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const length = new DataView(data.buffer).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + length)));
   let at = 4 + length;
@@ -293,19 +282,19 @@ async function loadBody() {
     at = high + n * k;
     return out;
   };
-  const shapes = {};
+  const [unit, normalUnit] = info.units || [32767, 127], shapes = {};
   for (const [name, part] of Object.entries(info.parts)) {
-    const position = words(part.n, 3, Int16Array), normal = bytes(part.n, 3, Int8Array), bake = bytes(part.n, 2, Uint8Array);
+    const position = words(part.n, 3, Int16Array), normal = info.units ? words(part.n, 3, Int16Array) : bytes(part.n, 3, Int8Array), bake = bytes(part.n, 2, Uint8Array);
     const verts = new Float32Array(part.n * 8);
     for (let i = 0; i < part.n; i++) for (let c = 0; c < 8; c++) {
-      verts[i * 8 + c] = c < 3 ? position[i * 3 + c] / 32767 * info.scale : c < 6 ? normal[i * 3 + c - 3] / 127 : bake[i * 2 + c - 6] / 255;
+      verts[i * 8 + c] = c < 3 ? position[i * 3 + c] / unit * info.scale : c < 6 ? normal[i * 3 + c - 3] / normalUnit : bake[i * 2 + c - 6] / 255;
     }
     shapes[name] = { verts, index: new Uint32Array(words(part.i, 1, Uint16Array)) };
   }
   return shapes;
 }
 async function loadShapes() {
-  const [head, body] = await Promise.all([buildShapes(), loadBody()]);
+  const [head, body] = await Promise.all([loadParts('avatar-head'), loadParts('avatar-body')]);
   return { ...head, ...body };
 }
 

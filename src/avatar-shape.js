@@ -1,6 +1,7 @@
 /*
  * 히어로 캐릭터의 형태. 구·타원체·캡슐을 부드럽게 이어 붙여 빚고(SDF) 메시로 바꿉니다.
- * avatar.js가 이 파일을 웹 워커로 실행합니다. 얼굴·머리 모양을 바꾸려면 sculpt()를 고치세요.
+ * 얼굴·머리 모양을 바꾸려면 sculpt()를 고치고 node scripts/build-avatar.mjs를 실행하세요.
+ * 사이트는 그 결과(avatar-head.bin)를 읽고, 여기서는 눈·노트북 위치 같은 값만 가져다 씁니다.
  */
 
 // 눈: 중심, 안구 반지름, 눈꺼풀이 열린 폭의 절반, 눈꼬리 기울기
@@ -261,12 +262,5 @@ export function build() {
     head: toMesh(form.head, [-1.15, -1.85, -1.15], [1.15, 1.25, 1.15], 0.022, everything),
     hair: toMesh(form.hair, [-1.25, -0.75, -1.3], [1.25, 1.5, 1.2], 0.022, everything, 5),
     brows: toMesh(form.brows, [-0.7, 0.12, 0.5], [0.7, 0.45, 1.0], 0.018, everything)
-  };
-}
-
-if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
-  self.onmessage = () => {
-    const shapes = build();
-    self.postMessage(shapes, Object.values(shapes).flatMap(m => [m.verts.buffer, m.index.buffer]));
   };
 }

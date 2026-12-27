@@ -1,5 +1,5 @@
 /*
- * 사이트를 열 때 한 번 나오는 오프닝 (같은 탭에서는 다시 나오지 않음).
+ * 사이트를 열거나 새로고침할 때 나오는 오프닝 (상세 페이지에서 홈으로 돌아올 때는 나오지 않음).
  * 아바타의 눈 속으로 들어감 → 프로젝트 화면이 떠 있는 공간을 지나감 → 뒤로 빠지면 아바타가 든 노트북 화면.
  * 카메라(dive, zoom)는 avatar.js가 이 값을 읽어 움직이고, 눈 속 공간은 여기서 three.js로 그립니다.
  * 스크롤·클릭·키보드로 언제든 건너뜀. '동작 줄이기'이거나 기기가 느리면 나오지 않음.
@@ -13,7 +13,7 @@ const clamp = v => Math.max(0, Math.min(1, v)), smooth = v => { v = clamp(v); re
 // dive: 0 평소 → 1 눈동자 안, zoom: null이면 스크롤을 따름, 아니면 이 값(1 = 노트북 화면이 꽉 참)
 export const opening = { active: false, dive: 0, zoom: null, step() {}, begin() {}, stop() {} };
 
-function eyeWorld(stage) {
+function eyeWorld(stage, images) {
   const canvas = document.createElement('canvas');
   canvas.className = 'intro-world'; canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -23,10 +23,10 @@ function eyeWorld(stage) {
   let seed = 11; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
   // 프로젝트 화면들
-  const loader = new THREE.TextureLoader(), plane = new THREE.PlaneGeometry(1.6, 1), waits = [];
-  const cards = SCREENS.map((name, i) => {
+  const plane = new THREE.PlaneGeometry(1.6, 1);
+  const cards = images.map((image, i) => {
     const uniforms = { uMap: { value: null }, uCrop: { value: 1 }, uNear: { value: 0 } };
-    waits.push(loader.loadAsync(new URL(`../assets/images/${name}.webp`, import.meta.url).href).then(map => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; uniforms.uMap.value = map; uniforms.uCrop.value = Math.min(1, map.image.width / map.image.height / 1.6); }));
+    image.then(map => { if (!map) return; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; uniforms.uMap.value = map; uniforms.uCrop.value = Math.min(1, map.image.width / map.image.height / 1.6); });
     const mesh = new THREE.Mesh(plane, new THREE.ShaderMaterial({ uniforms, transparent: true, side: THREE.DoubleSide,
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `uniform sampler2D uMap; uniform float uCrop,uNear; varying vec2 vUv;
@@ -91,18 +91,23 @@ function eyeWorld(stage) {
     scene.traverse(item => { item.geometry?.dispose(); if (item.material) { item.material.uniforms?.uMap?.value?.dispose(); item.material.dispose(); } });
     renderer.dispose(); renderer.forceContextLoss(); canvas.remove();
   }
-  return { canvas, draw, free, ready: Promise.all(waits) };
+  return { canvas, draw, free, count: () => cards.filter(card => card.material.uniforms.uMap.value).length };
 }
 
 const hero = document.querySelector('.home .intro-section'), stage = hero?.querySelector('.intro-stage'), root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('reducedMotion') === '1';
+// 새로 열었거나 새로고침했을 때만. 상세 페이지에서 돌아온 경우는 뺌
+const entry = performance.getEntriesByType('navigation')[0]?.type;
+const fresh = entry === 'reload' || (entry !== 'back_forward' && !document.referrer.startsWith(location.origin + '/'));
+const wanted = Boolean(stage) && !still && fresh && !location.hash;
+// 화면 이미지는 아바타를 준비하는 동안 함께 받아 둠
+const images = wanted ? SCREENS.map(name => new THREE.TextureLoader().loadAsync(new URL(`../assets/images/${name}.webp`, import.meta.url).href).catch(() => null)) : [];
 let world = null, clock = 0, frames = 0, quick = null;
 const skipping = new AbortController();
 
 function play() {
   opening.active = true;
   root.classList.add('is-opening');
-  try { sessionStorage.setItem('opening', '1'); } catch { /* 저장 못 해도 재생은 됨 */ }
 }
 function finish() {
   opening.active = false; opening.dive = 0; opening.zoom = null;
@@ -135,13 +140,15 @@ opening.step = dt => {
 };
 opening.stop = () => { if (opening.active) finish(); };
 
-/** avatar.js가 3D 준비를 마치면 부름. 이 탭에서 처음이고 맨 위에 있을 때만 재생 */
+/** avatar.js가 3D 준비를 마치면 부름. 그 사이 스크롤했으면 재생하지 않음 */
 opening.begin = async () => {
-  if (!stage || still) return;
-  let seen = false; try { seen = sessionStorage.getItem('opening') === '1'; } catch { /* 저장소를 못 쓰면 매번 재생 */ }
-  if (seen || scrollY > 10 || location.hash) return;
-  try { world = eyeWorld(stage); await Promise.race([world.ready, new Promise((_, no) => setTimeout(no, 2500))]); world.draw(0); } catch { world?.free(); world = null; return; }
-  if (scrollY > 10) { world.free(); world = null; return; }
+  if (!wanted || scrollY > 10) return;
+  try {
+    world = eyeWorld(stage, images);
+    await Promise.race([Promise.all(images), new Promise(go => setTimeout(go, 1500))]); // 덜 받았으면 받은 화면만으로 시작
+    if (scrollY > 10 || world.count() < 4) throw new Error('재생하지 않음');
+    world.draw(0);
+  } catch { world?.free(); world = null; return; }
   for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(type, skip, { passive: true, signal: skipping.signal });
   play();
 };
