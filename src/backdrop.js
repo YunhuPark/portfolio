@@ -83,7 +83,7 @@ function start(stage) {
   const scene = new THREE.Scene(), name = letters(scene), camera = new THREE.PerspectiveCamera(34, 1, 20, 8000);
   const view = { w: 1, h: 1, distance: 1 }, word = { scale: 1, slots: WORD.map(() => ({ x: 0, y: 0 })) };
   const mouse = new THREE.Vector2(), aim = new THREE.Vector2();
-  let quality = 1, slow = 0.016, frames = 0, raf = 0, last = 0, time = 0, touched = -9, beat = 0, mood = 0, onScreen = true, lost = false;
+  let quality = 1, slow = 0.016, frames = 0, raf = 0, last = 0, time = 0, touched = -9, beat = 0, mood = 0, onScreen = true, lost = false, ready = false;
   const ratio = () => Math.min(devicePixelRatio || 1, 1.5) * quality;
 
   function resize() {
@@ -121,21 +121,25 @@ function start(stage) {
     if (++frames > 30 && raw < 0.25) { slow = slow * 0.94 + raw * 0.06; if (slow > 0.034 && quality > 0.6) { quality *= 0.8; slow = 0.016; frames = 0; resize(); } }
     loop();
   }
-  function loop() { if (!raf && onScreen && !lost && !document.hidden && !still) raf = requestAnimationFrame(frame); }
+  function loop() { if (!raf && ready && onScreen && !lost && !document.hidden && !still) raf = requestAnimationFrame(frame); }
   function pause() { if (raf) cancelAnimationFrame(raf); raf = last = 0; }
 
   addEventListener('pointermove', event => {
     const box = canvas.getBoundingClientRect();
     aim.set(event.clientX - box.left - view.w / 2, view.h / 2 - (event.clientY - box.top)); touched = time;
   }, { passive: true });
-  new ResizeObserver(() => { resize(); draw(0); }).observe(canvas);
+  new ResizeObserver(() => { resize(); if (ready) draw(0); }).observe(canvas);
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; if (onScreen) loop(); else pause(); }).observe(canvas);
   document.addEventListener('visibilitychange', () => (document.hidden ? pause() : loop()));
   canvas.addEventListener('webglcontextlost', () => { lost = true; pause(); hero.classList.remove('has-backdrop'); canvas.remove(); });
   resize();
-  draw(0);
-  hero.classList.add('has-backdrop');
-  loop();
+  renderer.compileAsync(scene, camera).then(() => { // 준비되는 동안은 CSS 글자가 보임
+    if (lost) return;
+    ready = true;
+    draw(0);
+    hero.classList.add('has-backdrop');
+    loop();
+  });
 }
 
 const stage = document.querySelector('.home .intro-stage');

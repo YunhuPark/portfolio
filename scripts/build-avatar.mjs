@@ -1,7 +1,7 @@
 // 아바타의 얼굴·머리·헤드폰·노트북을 미리 계산해 assets/media/avatar-head.bin으로 저장합니다.
 // src/avatar-shape.js를 고친 뒤 실행하세요:  node scripts/build-avatar.mjs
 // --check: 저장된 파일이 지금의 avatar-shape.js로 만든 것인지만 확인 (CI에서 사용)
-// 형식: gzip 안에 [머리말 길이][머리말 JSON][성분별 차이값]. 읽는 쪽은 avatar.js의 loadParts()
+// 형식: gzip 안에 [머리말 길이][머리말 JSON][성분별 차이값]. 읽는 쪽은 src/avatar-parts.js
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';

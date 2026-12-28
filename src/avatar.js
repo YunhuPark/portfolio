@@ -11,6 +11,7 @@
 import { EYE, LAPTOP, LIGHT } from './avatar-shape.js';
 import { BPM, beats } from './music.js';
 import { opening } from './opening.js';
+import { breathe, finishProgram, startProgram } from './gl.js';
 
 // ── 자주 바꿀 값 (색은 선형 RGB) ─────────────────────────────
 const LOOK = {
@@ -31,7 +32,8 @@ const MOTION = {
   groove: 1,                      // 음악에 맞춘 몸 흔들기 (0이면 멈춤). 음악을 켜면 더 크게 흔듦
   blinkEvery: [2.6, 6],
   idleAfter: 5,                   // 입력이 없을 때 혼자 둘러보기까지의 시간(초)
-  maxPixelRatio: 2
+  maxPixelRatio: 2,
+  maxPixels: 2.6e6 // 큰 화면에서는 이만큼만 그려서 가볍게 (배율 1 아래로는 안 내려감)
 };
 
 const SWAY_Y = -5.2;
@@ -257,45 +259,17 @@ void main(){
 }
 
 // ── 실행 ─────────────────────────────────────────────────────
-// 형태는 미리 만들어 둔 파일에서 읽음 (접속할 때 계산하면 PC에서도 4초쯤 걸림)
-// avatar-head.bin: 얼굴·머리·헤드폰·노트북. avatar-shape.js를 고친 뒤 scripts/build-avatar.mjs로 다시 만듦
-// avatar-body.bin: 재킷·소매·손 (MakeHuman CC0 인체 모델에 천 시뮬레이션으로 옷을 입힌 것)
-// gzip 안에 [머리말 길이][머리말 JSON][성분별 차이값]. 차이를 더해 원래 값으로 되돌림
-async function loadParts(name) {
-  const file = await fetch(new URL(`../assets/media/${name}.bin`, import.meta.url));
-  if (!file.ok) throw new Error(`${name}.bin ${file.status}`);
-  const data = new Uint8Array(await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  const length = new DataView(data.buffer).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + length)));
-  let at = 4 + length;
-  const bytes = (n, k, Type) => {
-    const out = new Type(n * k);
-    for (let c = 0; c < k; c++) for (let i = 0, sum = 0; i < n; i++) out[i * k + c] = sum = (sum + data[at++]) & 255;
-    return out;
-  };
-  const words = (n, k, Type) => {
-    const out = new Type(n * k), high = at + n * k;
-    for (let c = 0; c < k; c++) for (let i = 0, sum = 0; i < n; i++) {
-      const z = data[at + c * n + i] | data[high + c * n + i] << 8;
-      sum += (z >>> 1) ^ -(z & 1);
-      out[i * k + c] = sum;
-    }
-    at = high + n * k;
-    return out;
-  };
-  const [unit, normalUnit] = info.units || [32767, 127], shapes = {};
-  for (const [name, part] of Object.entries(info.parts)) {
-    const position = words(part.n, 3, Int16Array), normal = info.units ? words(part.n, 3, Int16Array) : bytes(part.n, 3, Int8Array), bake = bytes(part.n, 2, Uint8Array);
-    const verts = new Float32Array(part.n * 8);
-    for (let i = 0; i < part.n; i++) for (let c = 0; c < 8; c++) {
-      verts[i * 8 + c] = c < 3 ? position[i * 3 + c] / unit * info.scale : c < 6 ? normal[i * 3 + c - 3] / normalUnit : bake[i * 2 + c - 6] / 255;
-    }
-    shapes[name] = { verts, index: new Uint32Array(words(part.i, 1, Uint16Array)) };
-  }
-  return shapes;
-}
-async function loadShapes() {
-  const [head, body] = await Promise.all([loadParts('avatar-head'), loadParts('avatar-body')]);
-  return { ...head, ...body };
+const FILES = ['avatar-head', 'avatar-body'];
+function loadShapes() {
+  return new Promise((resolve, reject) => {
+    const here = () => import('./avatar-parts.js').then(({ loadParts }) => Promise.all(FILES.map(loadParts))).then(list => resolve(Object.assign({}, ...list))).catch(reject);
+    try { // 워커를 못 쓰는 환경이면 여기서 읽음
+      const worker = new Worker(new URL('./avatar-parts.js', import.meta.url), { type: 'module' });
+      worker.onmessage = ({ data }) => { worker.terminate(); if (data.shapes) resolve(data.shapes); else reject(new Error(data.error)); };
+      worker.onerror = event => { event.preventDefault(); worker.terminate(); here(); };
+      worker.postMessage(FILES);
+    } catch { here(); }
+  });
 }
 
 async function start(el) {
@@ -309,8 +283,9 @@ async function start(el) {
   const programs = {};
   let shapes;
   try {
-    for (const [name, [vs, fs]] of Object.entries(shaders())) programs[name] = link(gl, vs, fs);
+    const making = Object.entries(shaders()).map(([name, [vs, fs]]) => [name, startProgram(gl, vs, fs)]);
     shapes = await loadShapes();
+    for (const [name, id] of making) programs[name] = await finishProgram(gl, id);
   } catch (error) {
     console.warn('[avatar] 3D 캐릭터를 준비하지 못해 생략합니다.', error);
     hero.classList.remove('has-avatar', 'is-zoom');
@@ -321,19 +296,23 @@ async function start(el) {
   const layout = [['aPos', 3, 0], ['aNormal', 3, 12], ['aBake', 2, 24]];
   const solid = name => bind(gl, programs.body, shapes[name], 32, layout);
   const parts = [
-    { ...solid('jacket'), part: 0, mat: 6, color: LOOK.jacket },
-    { ...solid('knit'), part: 0, mat: 7, color: LOOK.knit },
-    { ...solid('collar'), part: 0, mat: 7, color: LOOK.knit },
-    { ...solid('cuffs'), part: 0, mat: 7, color: LOOK.knit },
-    { ...solid('phones'), part: 1, mat: 3, color: LOOK.silver },
-    { ...solid('pads'), part: 1, mat: 2, color: LOOK.pad },
-    { ...solid('hands'), part: 2, mat: 0, color: LOOK.skin },
-    { ...solid('base'), part: 2, mat: 4, color: LOOK.metal },
-    { ...solid('lid'), part: 2, mat: 5, color: LOOK.metal },
-    { ...solid('head'), part: 1, mat: 0, color: LOOK.skin },
-    { ...solid('hair'), part: 1, mat: 1, color: LOOK.hair },
-    { ...solid('brows'), part: 1, mat: 1, color: LOOK.brow, brow: true }
+    { name: 'jacket', part: 0, mat: 6, color: LOOK.jacket },
+    { name: 'knit', part: 0, mat: 7, color: LOOK.knit },
+    { name: 'collar', part: 0, mat: 7, color: LOOK.knit },
+    { name: 'cuffs', part: 0, mat: 7, color: LOOK.knit },
+    { name: 'phones', part: 1, mat: 3, color: LOOK.silver },
+    { name: 'pads', part: 1, mat: 2, color: LOOK.pad },
+    { name: 'hands', part: 2, mat: 0, color: LOOK.skin },
+    { name: 'base', part: 2, mat: 4, color: LOOK.metal },
+    { name: 'lid', part: 2, mat: 5, color: LOOK.metal },
+    { name: 'head', part: 1, mat: 0, color: LOOK.skin },
+    { name: 'hair', part: 1, mat: 1, color: LOOK.hair },
+    { name: 'brows', part: 1, mat: 1, color: LOOK.brow, brow: true }
   ];
+  for (const part of parts) { // 큰 덩어리는 한 프레임에 하나씩 올림
+    Object.assign(part, solid(part.name));
+    if (part.count > 60000) await breathe();
+  }
 
   const state = {
     look: [0, 0], head: [0, 0, 0], body: 0, breath: 0, sway: 0, bounce: 0, beatHead: [0, 0], beat: 0, mood: 0, cheer: 0, blink: 0,
@@ -370,7 +349,7 @@ async function start(el) {
   function resize() {
     const w = el.clientWidth, h = el.clientHeight;
     if (!w || !h) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, MOTION.maxPixelRatio) * quality;
+    const ratio = Math.min(window.devicePixelRatio || 1, MOTION.maxPixelRatio, Math.max(1, Math.sqrt(MOTION.maxPixels / (w * h)))) * quality;
     const pw = Math.round(w * ratio), ph = Math.round(h * ratio);
     if (el.width !== pw || el.height !== ph) { el.width = pw; el.height = ph; }
     const css = getComputedStyle(el);
@@ -456,7 +435,7 @@ async function start(el) {
     aimCamera();
     placePanel();
     headAt = toPixel([0, 0, 0.6]);
-    if (zoom >= 1 && !guest && !opening.dive) return; // 패널이 화면을 다 덮음
+    if (zoom >= 1 && !guest && !opening.dive || opening.covered) return; // 패널이나 오프닝이 화면을 다 덮음
     gl.viewport(0, 0, el.width, el.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -621,25 +600,6 @@ async function start(el) {
 }
 
 // ── WebGL 도우미 ─────────────────────────────────────────────
-function link(gl, vs, fs) {
-  const id = gl.createProgram();
-  for (const [type, code] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, code);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(id, shader);
-  }
-  gl.linkProgram(id);
-  if (!gl.getProgramParameter(id, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(id));
-  const u = {};
-  for (let i = 0; i < gl.getProgramParameter(id, gl.ACTIVE_UNIFORMS); i++) {
-    const { name } = gl.getActiveUniform(id, i);
-    u[name] = gl.getUniformLocation(id, name);
-  }
-  return { id, u };
-}
-
 function bind(gl, program, { verts, index }, stride, attributes) {
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
