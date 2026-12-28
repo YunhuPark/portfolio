@@ -38,10 +38,12 @@ src/main.js                스크롤 및 카드 프리뷰 인터랙션
 assets/fonts/              첫 화면 이름 글자 (Anton, SIL OFL, 필요한 글자만 추출)
 src/avatar.js              3D 아바타 렌더링·움직임 (맨 위 LOOK, MOTION에서 색·속도 조절)
 src/avatar-shape.js        3D 아바타의 얼굴·머리·목깃·노트북 형태 (고친 뒤 scripts/build-avatar.mjs 실행)
+src/avatar-parts.js       아바타 형태 파일 읽기 (웹 워커에서 실행)
 assets/media/avatar-head.bin  위 형태를 미리 계산해 둔 파일
 assets/media/avatar-body.bin  3D 아바타의 손·재킷·니트 형태
 src/opening.js             눈 속으로 들어가는 오프닝 (맨 위 T에서 구간별 길이 조절)
 src/backdrop.js            아바타 뒤의 입체 이름
+src/gl.js                 화면을 멈추지 않고 셰이더를 준비하는 도우미
 src/vendor/three.js        three.js에서 쓰는 것만 묶은 파일 (직접 고치지 않음)
 src/music.js               아바타가 듣는 로파이 비트 (음원 파일 없이 Web Audio 연주, 기본 꺼짐)
 src/projector.js           대표 프로젝트 빔프로젝터 상영

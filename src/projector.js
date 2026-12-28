@@ -6,6 +6,8 @@
  * 프로젝터는 같은 셰이더에서 광선 행진으로 그립니다.
  * WebGL2가 없거나 '동작 줄이기'가 켜져 있으면 원래의 카드 목록으로 보입니다.
  */
+import { finishProgram, startProgram } from './gl.js';
+
 const section = document.querySelector('.projector');
 const beam = section?.querySelector('.projector__beam');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('reducedMotion') === '1';
@@ -13,8 +15,6 @@ const context = beam && !still ? beam.getContext('webgl2', { alpha: true, antial
 if (context) project(context);
 
 function project(gl) {
-  const program = compile(gl);
-  if (!program) return;
   section.classList.add('is-projecting');
 
   const stage = section.querySelector('.featured-inner');
@@ -59,7 +59,7 @@ function project(gl) {
   stage.append(reel, hint);
 
   // ── 이미지에서 빛 색 뽑기 (작게 줄인 그림이면 충분) ───────
-  const textures = slides.map(slide => {
+  const lightOf = slide => {
     const texture = gl.createTexture(), small = document.createElement('canvas');
     small.width = 48; small.height = 27;
     const pen = small.getContext('2d');
@@ -85,7 +85,7 @@ function project(gl) {
       upload();
     }
     return texture;
-  });
+  };
 
   gl.bindVertexArray(gl.createVertexArray());
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -95,6 +95,7 @@ function project(gl) {
 
   let current = -1, previous = 0, changed = -9, clock = 0, last = 0, raf = 0, onScreen = false, layout = null, power = 0;
   let quality = 1, slow = 0.016, frames = 0;
+  let program = null, uniforms = null, textures = null, preparing = false;
   // 빛줄기는 부드러워서 작게 그려 늘려도 티가 안 남. 프로젝터만 또렷하게 그려 휴대폰에서도 깨지지 않게 함
   const haze = { texture: gl.createTexture(), buffer: gl.createFramebuffer(), w: 0, h: 0 };
   const pointer = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
@@ -107,6 +108,7 @@ function project(gl) {
     let x = 0, y = 0;
     for (let node = media; node && node !== stage; node = node.offsetParent) { x += node.offsetLeft; y += node.offsetTop; }
     layout = { w: box.width, h: box.height, x, y, sw: media.offsetWidth, sh: media.offsetHeight, px: px('--unit-x') * box.width, py: px('--unit-y') * box.height, size: parseFloat(css.getPropertyValue('--unit-size')) };
+    if (!program) return;
     const ratio = Math.min(devicePixelRatio || 1, 2) * Math.max(quality, 0.7);
     beam.width = Math.round(box.width * ratio); beam.height = Math.round(box.height * ratio);
     const soft = (box.width < 768 ? 0.6 : 0.75) * quality;
@@ -135,11 +137,6 @@ function project(gl) {
       media.dispatchEvent(new Event(on && onScreen ? 'preview:play' : 'preview:stop'));
     });
     buttons.forEach((button, n) => (n === i ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
-  }
-  const uniforms = {};
-  for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
-    const { name } = gl.getActiveUniform(program, i);
-    uniforms[name] = gl.getUniformLocation(program, name);
   }
 
   function draw() {
@@ -190,12 +187,28 @@ function project(gl) {
     draw();
     loop();
   }
-  function loop() { if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame); }
+  function loop() { if (!raf && program && onScreen && !document.hidden) raf = requestAnimationFrame(frame); }
   function pause() { cancelAnimationFrame(raf); raf = 0; last = 0; }
 
-  measure();
+  // 그리는 준비는 무거워서 오프닝이 끝난 뒤에, 또는 이 섹션이 가까워지면 바로 함
+  async function prepare() {
+    if (preparing) return;
+    preparing = true;
+    try {
+      const { id, u } = await finishProgram(gl, startProgram(gl, ...shaders()));
+      uniforms = u; textures = slides.map(lightOf); program = id;
+      measure(); loop();
+    } catch (error) {
+      console.warn('[projector]', error);
+      pause(); section.classList.remove('is-projecting');
+    }
+  }
+  import('./opening.js').then(({ quiet }) => quiet).then(prepare, prepare);
+  const nearby = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { nearby.disconnect(); prepare(); } }, { rootMargin: '60% 0px' });
+  nearby.observe(section);
+
   show(0);
-  new ResizeObserver(() => { measure(); if (onScreen) draw(); }).observe(stage);
+  new ResizeObserver(() => { measure(); if (program && onScreen) draw(); }).observe(stage);
   new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     section.classList.toggle('is-on-screen', onScreen);
@@ -207,7 +220,7 @@ function project(gl) {
   beam.addEventListener('webglcontextlost', () => { pause(); section.classList.remove('is-projecting'); });
 }
 
-function compile(gl) {
+function shaders() {
   const vertex = `#version 300 es
 layout(location=0) in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
   const fragment = `#version 300 es
@@ -300,12 +313,5 @@ void main(){
   float ld=length(px-lens)/u; glow+=mean*power*(.030/(ld*ld*3.+.05));
   o=vec4(sqrt(max(beam+glow,0.))*.98,1.);
 }`;
-  const program = gl.createProgram();
-  for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, code); gl.compileShader(shader); gl.attachShader(program, shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) { console.warn('[projector]', gl.getShaderInfoLog(shader)); return null; }
-  }
-  gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+  return [vertex, fragment];
 }
