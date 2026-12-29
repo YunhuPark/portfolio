@@ -5,6 +5,7 @@
  * 3D를 쓸 수 없으면 CSS 글자(.intro-word)가 그대로 보입니다.
  */
 import * as THREE from './vendor/three.js';
+import { slowness } from './gl.js';
 import { BPM, beats } from './music.js';
 
 // Anton 글꼴의 외곽선 (한 글자 = 2048 단위)
@@ -83,7 +84,7 @@ function start(stage) {
   const scene = new THREE.Scene(), name = letters(scene), camera = new THREE.PerspectiveCamera(34, 1, 20, 8000);
   const view = { w: 1, h: 1, distance: 1 }, word = { scale: 1, slots: WORD.map(() => ({ x: 0, y: 0 })) };
   const mouse = new THREE.Vector2(), aim = new THREE.Vector2();
-  let quality = 1, slow = 0.016, frames = 0, raf = 0, last = 0, time = 0, touched = -9, beat = 0, mood = 0, onScreen = true, lost = false, ready = false;
+  let quality = 1, raf = 0, last = 0, time = 0, touched = -9, beat = 0, mood = 0, onScreen = true, lost = false, ready = false;
   const ratio = () => Math.min(devicePixelRatio || 1, 1.5) * quality;
 
   function resize() {
@@ -108,6 +109,7 @@ function start(stage) {
     name.frame({ dt, time, mouse, view, word, spread, beat, mood });
     renderer.render(scene, camera);
   }
+  const tooSlow = slowness();
   function frame(now) {
     raf = 0;
     const raw = last ? (now - last) / 1000 : 0.016, dt = Math.min(raw, 0.05);
@@ -118,7 +120,7 @@ function start(stage) {
     beat = heard ?? beat + dt * BPM / 60;
     mood += ((heard !== null ? 1 : 0) - mood) * (1 - Math.exp(-dt * 2));
     draw(dt);
-    if (++frames > 30 && raw < 0.25) { slow = slow * 0.94 + raw * 0.06; if (slow > 0.034 && quality > 0.6) { quality *= 0.8; slow = 0.016; frames = 0; resize(); } }
+    if (tooSlow(raw) && quality > 0.6) { quality *= 0.8; resize(); draw(0); } // 해상도를 바꾸면 지워지므로 바로 다시 그림
     loop();
   }
   function loop() { if (!raf && ready && onScreen && !lost && !document.hidden && !still) raf = requestAnimationFrame(frame); }

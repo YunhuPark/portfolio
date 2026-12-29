@@ -11,7 +11,7 @@
 import { EYE, LAPTOP, LIGHT } from './avatar-shape.js';
 import { BPM, beats } from './music.js';
 import { opening } from './opening.js';
-import { breathe, finishProgram, startProgram } from './gl.js';
+import { breathe, finishProgram, slowness, startProgram } from './gl.js';
 
 // ── 자주 바꿀 값 (색은 선형 RGB) ─────────────────────────────
 const LOOK = {
@@ -333,7 +333,7 @@ async function start(el) {
     })));
   });
 
-  let quality = 1, slow = 0, frames = 0, lastTime = 0, clock = 0, raf = 0, onScreen = true, lost = false;
+  let quality = 1, lastTime = 0, clock = 0, raf = 0, onScreen = true, lost = false;
   // 마지막 연락 화면에서는 같은 캔버스를 옮겨 씀 (3D를 두 번 띄우지 않음)
   const contact = document.querySelector('.contact-section'), stage = contact?.querySelector('.contact-stage'), note = contact?.querySelector('.contact-screen');
   const home = document.createComment('avatar');
@@ -552,6 +552,7 @@ async function start(el) {
     else { const o = Math.min((t - 0.11) / 0.17, 1); state.blink = 1 - o * o * (3 - 2 * o); }
   }
 
+  const tooSlow = slowness();
   function frame(now) {
     raf = 0;
     const raw = lastTime ? (now - lastTime) / 1000 : 0.016;
@@ -559,10 +560,7 @@ async function start(el) {
     step(Math.min(raw, 0.05));
     render();
     // 느린 기기에서는 해상도를 낮춤
-    if (++frames > 20 && raw < 0.25) {
-      slow = slow * 0.94 + raw * 0.06;
-      if (slow > 0.036 && quality > 0.65) { quality *= 0.8; slow = 0.016; frames = 0; resize(); render(); }
-    }
+    if (tooSlow(raw) && quality > 0.65) { quality *= 0.8; resize(); render(); }
     loop();
   }
   function loop() { if (!raf && onScreen && !lost && !document.hidden && !noMotion) raf = requestAnimationFrame(frame); }

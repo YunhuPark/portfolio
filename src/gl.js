@@ -27,3 +27,19 @@ export async function finishProgram(gl, id) {
 
 /** 화면을 한 번 그릴 틈을 줌. 무거운 준비를 나눠서 할 때 사이사이에 부름 */
 export const breathe = () => new Promise(go => requestAnimationFrame(() => setTimeout(go)));
+
+/**
+ * 화질을 낮춰야 할 만큼 느린지 알려 줌. 매 프레임 걸린 시간(초)을 넣으면 낮출 때만 true.
+ * 절전 모드의 브라우저는 1초에 30장으로 제한하는데, 이건 느린 게 아니라서 그보다 뚜렷이 느린 상태가 이어질 때만 낮춤
+ */
+export function slowness(limit = 0.042, patience = 40) {
+  let average = 0.016, over = 0;
+  return seconds => {
+    if (seconds > 0.25) return false; // 탭 전환처럼 잠깐 멈춘 것은 뺌
+    average = average * 0.94 + seconds * 0.06;
+    over = average > limit ? over + 1 : 0;
+    if (over < patience) return false;
+    average = 0.016; over = 0;
+    return true;
+  };
+}

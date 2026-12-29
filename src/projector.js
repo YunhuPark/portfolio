@@ -6,7 +6,7 @@
  * 프로젝터는 같은 셰이더에서 광선 행진으로 그립니다.
  * WebGL2가 없거나 '동작 줄이기'가 켜져 있으면 원래의 카드 목록으로 보입니다.
  */
-import { finishProgram, startProgram } from './gl.js';
+import { finishProgram, slowness, startProgram } from './gl.js';
 
 const section = document.querySelector('.projector');
 const beam = section?.querySelector('.projector__beam');
@@ -94,7 +94,7 @@ function project(gl) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
   let current = -1, previous = 0, changed = -9, clock = 0, last = 0, raf = 0, onScreen = false, layout = null, power = 0;
-  let quality = 1, slow = 0.016, frames = 0;
+  let quality = 1;
   let program = null, uniforms = null, textures = null, preparing = false;
   // 빛줄기는 부드러워서 작게 그려 늘려도 티가 안 남. 프로젝터만 또렷하게 그려 휴대폰에서도 깨지지 않게 함
   const haze = { texture: gl.createTexture(), buffer: gl.createFramebuffer(), w: 0, h: 0 };
@@ -169,6 +169,7 @@ function project(gl) {
     stage.style.setProperty('--power', power.toFixed(3));
   }
 
+  const tooSlow = slowness();
   function frame(now) {
     raf = 0;
     const raw = last ? (now - last) / 1000 : 0.016, dt = Math.min(raw, 0.05);
@@ -180,10 +181,7 @@ function project(gl) {
     tilt.x += (pointer.x - tilt.x) * (1 - Math.exp(-dt * 4));
     tilt.y += (pointer.y - tilt.y) * (1 - Math.exp(-dt * 4));
     // 해상도를 바꾸면 캔버스가 지워지므로 그리기 전에 바꿈
-    if (++frames > 20 && raw < 0.25) {
-      slow = slow * 0.94 + raw * 0.06;
-      if (slow > 0.036 && quality > 0.45) { quality *= 0.75; slow = 0.016; frames = 0; measure(); }
-    }
+    if (tooSlow(raw) && quality > 0.45) { quality *= 0.75; measure(); }
     draw();
     loop();
   }
