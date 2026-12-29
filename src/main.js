@@ -93,18 +93,45 @@ function initScrollMotion() {
     });
     lenisInstance.on('scroll', requestScrollUIUpdate);
 
+    let suspended = false;
+    let lenisRaf = 0;
+    const ticker = time => {
+      if (!suspended) lenisInstance?.raf(time * 1000);
+    };
+    const lenisFrame = time => {
+      lenisRaf = 0;
+      if (!lenisInstance || suspended) return;
+      lenisInstance.raf(time);
+      lenisRaf = requestAnimationFrame(lenisFrame);
+    };
     if (gsap) {
       if (ScrollTrigger) lenisInstance.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(time => lenisInstance?.raf(time * 1000));
+      gsap.ticker.add(ticker);
       gsap.ticker.lagSmoothing(0);
     } else {
-      const lenisFrame = time => {
-        lenisInstance?.raf(time);
-        if (lenisInstance) requestAnimationFrame(lenisFrame);
-      };
-      requestAnimationFrame(lenisFrame);
+      lenisRaf = requestAnimationFrame(lenisFrame);
     }
-    window.addEventListener('pagehide', () => lenisInstance?.destroy(), { once: true });
+    window.addEventListener('pagehide', event => {
+      if (!lenisInstance) return;
+      suspended = true;
+      if (lenisRaf) cancelAnimationFrame(lenisRaf);
+      lenisRaf = 0;
+      if (event.persisted) {
+        lenisInstance.stop();
+      } else {
+        if (gsap) gsap.ticker.remove(ticker);
+        lenisInstance.destroy();
+        lenisInstance = null;
+      }
+    });
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted || !suspended || !lenisInstance) return;
+      lenisInstance.start();
+      suspended = false;
+      if (!gsap && !lenisRaf) lenisRaf = requestAnimationFrame(lenisFrame);
+      requestScrollUIUpdate();
+      ScrollTrigger?.refresh();
+    });
   }
 
   if (!gsap) return;
