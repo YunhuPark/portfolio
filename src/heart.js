@@ -9,7 +9,7 @@
  */
 import { LOOK, shaders } from './avatar-look.js';
 import { loadShapes } from './avatar-parts.js';
-import { IDEAL, TIP, TOP, keepsake, pathPoint, resample, withHand } from './heart-curve.js';
+import { IDEAL, TIP, TOP, pathPoint, resample, withHand } from './heart-curve.js';
 import { breathe, finishProgram, slowness, startProgram } from './gl.js';
 
 const section = document.querySelector('.half-section');
@@ -244,7 +244,6 @@ async function start() {
     stroke.side = bulge > 0 ? 1 : -1; // 오른쪽을 그렸으면 아바타가 왼쪽을 채움
     stroke.local = local.map(([x, y]) => [clamp(-Math.abs(x), -1.3, 0), clamp(y, TOP - 0.5, TIP)]);
     stroke.from = list; stroke.shape = settle(); fill = 0;
-    keepsake.path = stroke.local; keepsake.side = stroke.side;
     go('drawn');
   }
   function tooShort(text) { stroke.raw = []; go('ready'); nudge(text); }

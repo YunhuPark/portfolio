@@ -1,4 +1,4 @@
-// 하트 선. 반쪽 하트(src/heart.js)와 마지막 연락 화면(src/ending.js)이 함께 씀
+// 하트 선을 만들고 따라가는 계산 (src/heart.js에서 씀)
 // 좌표는 중심이 (0, 0)인 왼쪽 반쪽: 위 오목한 곳 → 아래 끝. 오른쪽은 x를 뒤집어 씀
 const heartAt = s => { const t = s * Math.PI; return [-16 * Math.sin(t) ** 3 / 16, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16]; };
 export const TOP = heartAt(0)[1], TIP = heartAt(1)[1];
@@ -27,9 +27,6 @@ export function pathPoint(path, s) {
 }
 
 export const IDEAL = resample(Array.from({ length: 200 }, (_, i) => heartAt(i / 199)), 80).list;
-
-/** 손님이 그린 반쪽. 연락 화면에서 다시 보여 줌 (서버로 보내거나 저장하지 않음) */
-export const keepsake = { path: null, side: -1 };
 
 /** 반듯한 반쪽에 손맛을 k만큼 섞음 */
 export const withHand = (hand, k) => IDEAL.map(([x, y], i) => (hand ? [Math.min(0, x + (hand[i][0] - x) * k), y + (hand[i][1] - y) * k] : [x, y]));

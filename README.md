@@ -49,8 +49,7 @@ src/backdrop.js            아바타 뒤의 입체 이름
 src/gl.js                 화면을 멈추지 않고 셰이더를 준비하는 도우미
 src/vendor/three.js        three.js에서 쓰는 것만 묶은 파일 (직접 고치지 않음)
 src/music.js               아바타가 듣는 로파이 비트 (음원 파일 없이 Web Audio 연주, 기본 꺼짐)
-src/heart-curve.js         하트 선 (반쪽 하트와 연락 화면이 함께 씀)
-src/ending.js              마지막 연락 화면: 이메일에 마우스를 올리면 나머지 반쪽이 채워짐
+src/heart-curve.js         반쪽 하트의 선 계산
 src/heart.js               반쪽 하트와 하트가 열리는 장면
 src/projector.js           대표 프로젝트 빔프로젝터 상영
 projects/                  프로젝트 상세 페이지 5개와 공용 스타일
