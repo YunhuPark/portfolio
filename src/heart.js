@@ -13,7 +13,7 @@ import { breathe, finishProgram, slowness, startProgram } from './gl.js';
 
 const section = document.querySelector('.half-section');
 const SAY = {
-  ready: '하트를 반쪽만 그려 보세요. 나머지는 제가 채울게요.',
+  ready: '하트를 반쪽만 그려 보세요. 그냥 내려도 괜찮아요.',
   filling: '나머지는 제가 채울게요.',
   done: '이제 하트 속으로 들어가 볼게요.'
 };
