@@ -7,6 +7,7 @@
  * WebGL2가 없거나 '동작 줄이기'가 켜져 있으면 원래의 카드 목록으로 보입니다.
  */
 import { finishProgram, slowness, startProgram } from './gl.js';
+import { WAIT, createLine } from './guide-line.js';
 
 const section = document.querySelector('.projector');
 const beam = section?.querySelector('.projector__beam');
@@ -20,6 +21,7 @@ function project(gl) {
   const stage = section.querySelector('.featured-inner');
   const slides = [...section.querySelectorAll('.featured-item')];
   section.style.setProperty('--slides', slides.length);
+  const line = createLine(section.querySelector('.projector__line'), slides.map(slide => slide.dataset.word)); // 프로젝트마다 단어를 쓰는 선
 
   // ── 상영 목록 ─────────────────────────────────────────────
   const reel = document.createElement('nav');
@@ -59,6 +61,13 @@ function project(gl) {
   stage.append(reel, hint);
 
   // ── 이미지에서 빛 색 뽑기 (작게 줄인 그림이면 충분) ───────
+  const wordLight = () => { // 단어를 비추는 동안의 빛
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([40, 150, 172, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    return texture;
+  };
   const lightOf = slide => {
     const texture = gl.createTexture(), small = document.createElement('canvas');
     small.width = 48; small.height = 27;
@@ -95,7 +104,7 @@ function project(gl) {
 
   let current = -1, previous = 0, changed = -9, clock = 0, last = 0, raf = 0, onScreen = false, layout = null, power = 0;
   let quality = 1;
-  let program = null, uniforms = null, textures = null, preparing = false;
+  let program = null, uniforms = null, textures = null, glowTexture = null, preparing = false, open = false, writing = true;
   // 빛줄기는 부드러워서 작게 그려 늘려도 티가 안 남. 프로젝터만 또렷하게 그려 휴대폰에서도 깨지지 않게 함
   const haze = { texture: gl.createTexture(), buffer: gl.createFramebuffer(), w: 0, h: 0 };
   const pointer = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
@@ -108,6 +117,7 @@ function project(gl) {
     let x = 0, y = 0;
     for (let node = media; node && node !== stage; node = node.offsetParent) { x += node.offsetLeft; y += node.offsetTop; }
     layout = { w: box.width, h: box.height, x, y, sw: media.offsetWidth, sh: media.offsetHeight, px: px('--unit-x') * box.width, py: px('--unit-y') * box.height, size: parseFloat(css.getPropertyValue('--unit-size')), door: section.querySelector('.projector__start')?.offsetTop || 0 };
+    line.layout(box.width, box.height, { x, y, w: layout.sw, h: layout.sh });
     if (!program) return;
     const ratio = Math.min(devicePixelRatio || 1, 2) * Math.max(quality, 0.7);
     beam.width = Math.round(box.width * ratio); beam.height = Math.round(box.height * ratio);
@@ -125,16 +135,24 @@ function project(gl) {
   const LEAD = 0.05;
   function trackAt(i) { return layout.door + trackLength() * (LEAD + (1 - LEAD) * (i + 0.45) / slides.length); }
 
+  // 단어를 쓰는 동안은 화면과 영상을 가려 두고, 선이 풀리는 순간 함께 켬. 시간은 선과 같은 시계를 씀
+  function setWriting(on) {
+    writing = on; section.classList.toggle('is-writing', on);
+    if (!on && onScreen) slides[current].querySelector('[data-card-preview]')?.dispatchEvent(new Event('preview:play'));
+  }
+
   function show(i) {
     if (i === current) return;
     previous = Math.max(current, 0); current = i; changed = clock;
+    if (open) line.write(i);
+    setWriting(true);
     slides.forEach((slide, n) => {
       const on = n === i;
       slide.classList.toggle('is-live', on);
       const media = slide.querySelector('[data-card-preview]');
       if (!media) return;
       if (onScreen && (on || n === i + 1)) media.querySelector('video').preload = 'auto'; // 다음 장면까지 미리 받아 둠
-      media.dispatchEvent(new Event(on && onScreen ? 'preview:play' : 'preview:stop'));
+      media.dispatchEvent(new Event('preview:stop')); // 영상은 단어가 풀린 뒤 setWriting에서 시작
     });
     buttons.forEach((button, n) => (n === i ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
   }
@@ -143,14 +161,14 @@ function project(gl) {
     const { w, h, x, y, sw, sh, px, py, size } = layout;
     const since = clock - changed;
     // 장면이 바뀔 때 셔터가 닫혔다 열리듯 빛이 끊김
-    const shutter = since < 0.10 ? 1 - since / 0.10 : Math.min(1, (since - 0.10) / 0.45);
+    const shutter = since < 0.10 ? 1 - since / 0.10 : writing ? Math.min(0.5, (since - 0.10) * 1.4) : Math.min(1, 0.1 + (since - WAIT) / 0.45);
     const flicker = 1 - 0.035 * Math.sin(clock * 47) * Math.sin(clock * 13.7);
     gl.useProgram(program);
     gl.uniform4f(uniforms.uLight, power * (0.15 + 0.85 * shutter) * flicker, clock, tilt.x, tilt.y);
     gl.uniform1i(uniforms.uSlide, 0);
     gl.uniform1i(uniforms.uHaze, 1);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, textures[since < 0.10 ? previous : Math.max(current, 0)]);
+    gl.bindTexture(gl.TEXTURE_2D, writing && (!open || since >= 0.10) ? glowTexture : textures[since < 0.10 ? previous : Math.max(current, 0)]);
     const pass = (target, width, height, final) => {
       const k = width / w;
       gl.activeTexture(gl.TEXTURE1);
@@ -178,6 +196,13 @@ function project(gl) {
     const progress = Math.min(1, Math.max(0, (-top - door) / Math.max(1, trackLength())));
     show(Math.min(slides.length - 1, Math.max(0, Math.floor((progress - LEAD) / (1 - LEAD) * slides.length))));
     const lit = (door ? -top > door * 0.2 : top < layout.h * 0.45) ? 1 : 0; // 하트가 열리기 시작하면 켜짐
+    const opened = door ? -top > door * (layout.w < layout.h ? 0.88 : 0.56) : Boolean(lit); // 첫 단어가 보일 만큼 하트가 열렸는지. 세로 화면은 하트 가운데 골이 늦게 걷힘
+    if (opened !== open) { // 하트가 열리면 하트 선이 첫 단어를 씀
+      open = opened; section.classList.toggle('is-dark', !open);
+      if (open) { const at = current; current = -1; show(at); line.write(at, true); }
+    }
+    if (writing && open && clock - changed >= WAIT) setWriting(false);
+    line.draw(dt, open);
     power += (lit * (hovering ? 1.02 : 1) - power) * (1 - Math.exp(-dt * (lit ? 3.2 : 6)));
     tilt.x += (pointer.x - tilt.x) * (1 - Math.exp(-dt * 4));
     tilt.y += (pointer.y - tilt.y) * (1 - Math.exp(-dt * 4));
@@ -195,7 +220,7 @@ function project(gl) {
     preparing = true;
     try {
       const { id, u } = await finishProgram(gl, startProgram(gl, ...shaders()));
-      uniforms = u; textures = slides.map(lightOf); program = id;
+      uniforms = u; textures = slides.map(lightOf); glowTexture = wordLight(); program = id;
       measure(); loop();
     } catch (error) {
       console.warn('[projector]', error);
@@ -206,6 +231,7 @@ function project(gl) {
   const nearby = new IntersectionObserver(entries => { const entry = entries.at(-1); if (entry.isIntersecting) { nearby.disconnect(); prepare(); } }, { rootMargin: '60% 0px' });
   nearby.observe(section);
 
+  section.classList.add('is-dark');
   show(0);
   new ResizeObserver(() => { measure(); if (program && onScreen) draw(); }).observe(stage);
   new IntersectionObserver(entries => {
