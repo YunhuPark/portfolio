@@ -1,22 +1,24 @@
 /*
- * 마지막 연락 화면의 반쪽 하트: 손님이 하트를 반쪽 그리면 입자로 된 아바타가 나머지를 채웁니다.
- * 1) 지금 아바타를 안 보이는 화면에 한 번 그리고, 2) 표면의 점들이 그 색을 읽어 빛납니다.
- *    그래서 눈 깜빡임·시선·입 모양이 입자에서도 그대로 살아 있습니다.
+ * 반쪽 하트: 자기소개와 대표 프로젝트 사이.
+ *
+ * 손님이 하트를 반쪽 그리면 입자로 된 아바타가 나머지를 채웁니다. 그리지 않아도 스크롤하면 저절로 채워집니다.
+ * 완성되면 아바타가 하트로 모이고, 하트 모양으로 뚫린 구멍이 커지면서 뒤에 겹쳐 둔 대표 프로젝트가 나타납니다.
+ *
+ * 입자: 지금 아바타를 안 보이는 화면에 한 번 그리고, 표면의 점들이 그 색을 읽어 빛납니다.
+ *       그래서 눈 깜빡임·시선·입 모양이 입자에서도 그대로 살아 있습니다.
  */
 import { LOOK, shaders } from './avatar-look.js';
 import { loadShapes } from './avatar-parts.js';
 import { breathe, finishProgram, slowness, startProgram } from './gl.js';
 
-const section = document.querySelector('.contact-section');
+const section = document.querySelector('.half-section');
 const SAY = {
-  ready: '하트를 반쪽만 그려 주세요. 나머지는 제가 채울게요.',
+  ready: '하트를 반쪽만 그려 보세요. 나머지는 제가 채울게요.',
   filling: '나머지는 제가 채울게요.',
-  together: '같이 만들면 완성돼요. 이번엔 하트를 꾹 눌러 보세요.',
-  holding: '그대로 잠깐만요.',
-  gone: '언제든 편하게 연락 주세요.'
+  done: '이제 하트 속으로 들어가 볼게요.'
 };
-const BUTTON = { ready: '대신 그려 주기', together: '마저 보기', gone: '다시 그리기' };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const range = (v, a, b) => clamp((v - a) / (b - a));
 const smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 const mix = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -79,6 +81,26 @@ void main(){
 const dotFS = `#version 300 es
 precision highp float; in vec4 vC; out vec4 o;
 void main(){ float d=length(gl_PointCoord-.5), a=smoothstep(.5,.22,d)*vC.a; o=vec4(vC.rgb*a,a*.72); }`;
+// 배경. 하트 모양으로 뚫어서 뒤의 대표 프로젝트가 보이게 함. uRim은 하트 안쪽 한 점에서 잰 방향별 테두리까지의 거리
+const RIM = 96;
+const backFS = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform vec2 uRes; uniform vec4 uGlow, uHeart; uniform vec3 uOpen; uniform float uRim[${RIM}];
+void main(){
+  vec2 p=vec2(uv.x,1.-uv.y); float d=length((p-uGlow.xy)/uGlow.zw);
+  vec3 col=mix(vec3(.082,.200,.239),vec3(.063,.133,.165),smoothstep(0.,.42,d)); col=mix(col,vec3(.055,.082,.098),smoothstep(.42,.78,d));
+  float a=1.;
+  if(uOpen.x>0.){ // x: 속이 밝아짐, y: 뚫림, z: 커짐
+    vec2 q=(p*uRes-uHeart.xy)/uHeart.z-vec2(0.,.08); float l=length(q), t=abs(atan(q.x,-q.y))/3.14159*float(${RIM - 1});
+    int i=int(min(t,float(${RIM - 2}))); float edge=(mix(uRim[i],uRim[i+1],t-float(i))-l)*uHeart.z; // 안쪽이 +, px
+    float in_=smoothstep(-1.2,1.2,edge), lamp=uOpen.x;
+    col+=vec3(.20,.62,.72)*lamp*(1.-uOpen.y)*in_*(.24+.50*exp(-l*l*2.2));
+    col+=vec3(.25,.75,.88)*lamp*exp(-abs(edge)/mix(16.,46.,uOpen.z))*(1.-in_)*.40;
+    a=1.-in_*uOpen.y;
+  }
+  col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+  o=vec4(col*a,a);
+}`;
 // 입자 밑에 깔리는 어두운 몸 (뒤가 비치지 않게)
 const baseVS = `#version 300 es
 out vec2 uv; void main(){ uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.); gl_Position=vec4(uv*2.-1.,0.,1.); }`;
@@ -96,12 +118,12 @@ precision highp float; in vec4 vC; out vec4 o;
 void main(){ float d=length(gl_PointCoord-.5)*2., a=pow(max(1.-d,0.),2.)*vC.a*.055; o=vec4(vC.rgb*a,0.); }`;
 
 async function start() {
-  const canvas = section.querySelector('.heart-canvas'), pad = section.querySelector('.heart-pad');
+  const stage = section.querySelector('.half-stage'), canvas = section.querySelector('.heart-canvas'), pad = section.querySelector('.heart-pad');
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true });
   if (!gl) throw new Error('WebGL2 없음');
-  const making = [startProgram(gl, ...body), startProgram(gl, pointVS, dotFS), startProgram(gl, baseVS, baseFS), startProgram(gl, sparkVS, dotFS), startProgram(gl, sparkVS, haloFS)];
+  const making = [startProgram(gl, ...body), startProgram(gl, pointVS, dotFS), startProgram(gl, baseVS, baseFS), startProgram(gl, sparkVS, dotFS), startProgram(gl, sparkVS, haloFS), startProgram(gl, baseVS, backFS)];
   const shapes = await loadShapes(['avatar-head', 'avatar-body', 'avatar-points']), { points } = shapes;
-  const [clay, dots, base, spark, halo] = await Promise.all(making.map(id => finishProgram(gl, id)));
+  const [clay, dots, base, spark, halo, back] = await Promise.all(making.map(id => finishProgram(gl, id)));
 
   // ── 버퍼 ──
   const solid = [];
@@ -137,10 +159,10 @@ async function start() {
     if (!w || !h) return;
     const ratio = Math.min(devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(2.6e6 / (w * h)))) * quality;
     canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
-    const wide = window.innerWidth >= 768, unit = wide ? Math.min(h * 0.235, w * 0.145) : Math.min(w * 0.285, 130); // 모델 1만큼이 몇 px인지
+    const wide = window.innerWidth >= 768, unit = wide ? Math.min(h * 0.235, w * 0.145) : Math.min(w * 0.285, h * 0.145, 130); // 모델 1만큼이 몇 px인지
     const box = canvas.getBoundingClientRect(), zone = pad.getBoundingClientRect();
     size = {
-      w, h, ratio, wide, unit, x: w * (wide ? 0.71 : 0.5), y: wide ? h * 0.48 : h - unit * 2.05,
+      w, h, ratio, wide, unit, x: w * (wide ? 0.71 : 0.5), y: wide ? h * 0.48 : h - unit * 1.95,
       heart: { x: zone.left - box.left + zone.width / 2, y: zone.top - box.top + zone.height / 2, r: Math.min(zone.height * 0.37, zone.width * 0.36) },
       count: Math.min(points.count, wide ? 81000 : 46000)
     };
@@ -153,7 +175,12 @@ async function start() {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colorMap, 0);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depthMap, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    if (stroke.shape) { stroke.shape = settle(); }
+    size.total = section.offsetHeight - h; 
+    const css = getComputedStyle(section), draw = parseFloat(css.getPropertyValue('--draw')), door = parseFloat(css.getPropertyValue('--door'));
+    size.door = size.total * door / (draw + door); size.pull = size.total - size.door;
+    if (stroke.shape) stroke.shape = settle();
+    plain = { side: stroke.side || -1, path: IDEAL.map(([x, y]) => [x * size.heart.r, y * size.heart.r]) };
+    launch();
   }
   const FAR = 12, LOOK_Y = -0.2;
   function aim() {
@@ -163,8 +190,12 @@ async function start() {
   }
 
   // ── 상태 ──
-  // ready → drawing → filling → together → holding → gone
-  let mode = 'ready', since = 0, clock = 0, scatter = 1, pull = 0, held = 0, beat = 0, alive = 0;
+  // mode: ready → drawing(손님이 그리는 중) → drawn(손님이 다 그림). 나머지는 모두 스크롤 위치에서 나옴
+  let mode = 'ready', since = 0, clock = 0, beat = 0, alive = 0;
+  let form = 1;            // 1이면 흩어져 있음 → 0이면 아바타
+  let mine = 0, fill = 0;  // 손님의 반쪽, 아바타의 반쪽이 그려진 정도
+  let leave = 0, grow = 0; // 아바타가 하트로 모인 정도, 하트가 열린 정도
+  let entered = false;
   const me = { look: [0, 0], head: [0, 0.04, 0], body: 0, cheer: 0, blink: 0, blinkAt: 2.4, sway: 0, idle: [0, 0], idleUntil: 0 };
   const pointer = { x: 0, y: 0, on: 0, last: -9 };
   const stroke = { raw: [], shape: null, from: null, tip: null };
@@ -173,17 +204,11 @@ async function start() {
     return { mine, s: Math.random(), off, along: rand(-3, 3), size: wide < 0.72 ? rand(1.1, 2.3) : rand(0.7, 1.5), a: wide < 0.72 ? rand(0.55, 1) : rand(0.2, 0.6), k: Math.random(), w: rand(0.6, 2.6), sx: 0, sy: 0, bend: rand(-1, 1), late: Math.random() };
   });
 
-  const talk = section.querySelector('.heart-talk span'), button = section.querySelector('.heart-talk button');
-  let hint = 0;
-  function say(text) { clearTimeout(hint); if (talk.textContent !== text) talk.textContent = text; }
-  // 잠깐 알려 주고 원래 안내로 돌아감
-  function nudge(text) { say(text); hint = setTimeout(() => say(SAY[mode] || SAY.ready), 2800); }
-  function go(next) {
-    mode = next; since = 0;
-    section.dataset.mode = next;
-    say(SAY[next] || SAY.ready);
-    button.textContent = BUTTON[next] || ''; button.hidden = !BUTTON[next];
-  }
+  const talk = section.querySelector('.heart-talk span'), button = section.querySelector('.heart-talk button'), words = section.querySelector('.half-inner');
+  let hint = 0, said = '';
+  function say(text) { if (said !== text) { said = text; talk.textContent = text; } }
+  function nudge(text) { clearTimeout(hint); say(text); hint = setTimeout(() => { hint = 0; }, 2800); } // 잠깐 알려 주고 원래 안내로 돌아감
+  function go(next) { mode = next; since = 0; }
 
   // ── 하트 ──
   const heartAt = s => { const t = s * Math.PI; return [-16 * Math.sin(t) ** 3 / 16, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16]; }; // 왼쪽 반, 위 오목한 곳(0) → 아래 끝(1)
@@ -201,6 +226,14 @@ async function start() {
     return { list: out, total };
   }
   const IDEAL = resample(Array.from({ length: 200 }, (_, i) => heartAt(i / 199)), 80).list;
+  const rims = new Float32Array(RIM); // 구멍 모양 (backFS)
+  {
+    const turn = IDEAL.map(([x, y]) => [Math.atan2(-x, -(y - 0.08)) / Math.PI * (RIM - 1), Math.hypot(x, y - 0.08)]);
+    for (let i = 0, j = 0; i < RIM; i++) {
+      while (j < turn.length - 2 && turn[j + 1][0] < i) j++;
+      rims[i] = mix(turn[j][1], turn[j + 1][1], clamp((i - turn[j][0]) / ((turn[j + 1][0] - turn[j][0]) || 1)));
+    }
+  }
   // 그린 선을 예쁜 반쪽으로 다듬되 손맛은 조금 남김
   function settle() {
     const { heart } = size, { local } = stroke;
@@ -208,7 +241,7 @@ async function start() {
       const [u, v] = local ? local[i] : [x, y], k = local ? 0.22 : 0;
       return [Math.min(0, mix(x, u, k)) * heart.r, mix(y, v, k) * heart.r];
     });
-    return { x: heart.x, y: heart.y, side: stroke.side || -1, path: left };
+    return { side: stroke.side || -1, path: left };
   }
   function finishStroke() {
     const raw = stroke.raw;
@@ -228,9 +261,8 @@ async function start() {
     });
     stroke.side = bulge > 0 ? 1 : -1; // 오른쪽을 그렸으면 아바타가 왼쪽을 채움
     stroke.local = local.map(([x, y]) => [clamp(-Math.abs(x), -1.3, 0), clamp(y, TOP - 0.5, TIP)]);
-    stroke.from = list; stroke.shape = settle();
-    launch();
-    go('filling');
+    stroke.from = list; stroke.shape = settle(); fill = 0;
+    go('drawn');
   }
   function tooShort(text) { stroke.raw = []; go('ready'); nudge(text); }
   // 아바타 몸 곳곳에서 입자가 떠남
@@ -242,21 +274,25 @@ async function start() {
       s.sy = size.y + (shoulder ? size.unit * rand(1.45, 2.0) : Math.sin(an) * r * size.unit * 0.9 - size.unit * 0.2);
     }
   }
+  let plain = null; // 손님이 안 그렸을 때의 반듯한 하트
   const FILL = 2.3, FLY = 1.05; // 나머지 반쪽을 채우는 시간, 입자 하나가 날아가는 시간(초)
   function pathPoint(path, s) {
     const at = clamp(s) * (path.length - 1), i = Math.min(path.length - 2, at | 0), t = at - i, a = path[i], b = path[i + 1];
     const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
     return [a[0] + dx * t, a[1] + dy * t, -dy / l, dx / l];
   }
-  // 지금 하트의 자리: 마지막에는 가운데로 옮겨 커짐
+  // 지금 하트의 자리: 완성되면 가운데로 와서 커지다가, 화면보다 커짐
   function heartNow() {
-    const { heart, wide, unit, x, y } = size, e = mode === 'gone' ? smooth((since - 0.5) / 2.2) : 0;
-    const pulse = 1 + 0.035 * Math.max(0, Math.sin(beat * TAU)) ** 6 + 0.02 * Math.max(0, Math.sin(beat * TAU - 1.1)) ** 6;
-    return { x: mix(heart.x, x, e), y: mix(heart.y, y + unit * (wide ? 0.15 : 0.1), e), k: (mode === 'filling' ? 1 : pulse) * mix(1, unit * 1.25 / heart.r, e), r: heart.r };
+    const { heart, w, h } = size, e = smooth(leave), full = Math.min(w, h) * 0.27;
+    const pulse = fill < 1 || grow > 0 ? 1 : 1 + 0.035 * Math.max(0, Math.sin(beat * TAU)) ** 6 + 0.02 * Math.max(0, Math.sin(beat * TAU - 1.1)) ** 6;
+    const last = Math.hypot(w, h) * 0.56 / 0.39; // 오목한 곳까지 화면 밖으로 나가는 크기
+    const r = Math.exp(mix(Math.log(mix(heart.r, full, e)), Math.log(last), grow * grow * (3 - 2 * grow) * 0.5 + grow * 0.5));
+    return { x: mix(heart.x, w / 2, e), y: mix(heart.y, h * 0.48, e), k: r * pulse / heart.r, r: heart.r, e };
   }
 
   function layHeart() {
-    const now = heartNow(), { shape, raw, from } = stroke, melt = mode === 'filling' ? smooth(since / 0.7) : 1, live = raw.length > 1 ? raw : null;
+    const now = heartNow(), { raw, from } = stroke, shape = stroke.shape || plain, melt = mode === 'drawn' ? smooth(since / 0.7) : 1, live = raw.length > 1 ? raw : null;
+    const fade = 1 - smooth(range(grow, 0.10, 0.62)), time = fill * (FILL + 0.22);
     let used = 0;
     const put = (x, y, z, c, a) => { sparkData.set([x, y, z, 0, c[0], c[1], c[2], a], used * 8); used++; };
     const white = [0.94, 1, 1], teal = [0.22, 0.80, 0.93];
@@ -269,23 +305,27 @@ async function start() {
         const off = s.off * (1 + fresh * 0.9);
         put(x + nx * off, y + ny * off, s.size * (1 + fresh * 0.5), white, s.a * (0.75 + 0.25 * Math.sin(clock * s.w * 3 + s.k * 40)));
       }
-    } else if (shape) {
+    } else if (fade > 0 && mine > 0) {
       for (const s of sparks) {
+        if (!s.mine && s.s > mine) continue;
         const drift = Math.sin(clock * s.w + s.k * 40) * 1.4, twinkle = 0.78 + 0.22 * Math.sin(clock * s.w * 2.2 + s.k * 70);
-        const [px, py, nx, ny] = pathPoint(shape.path, s.s), side = s.mine ? -shape.side : shape.side;
+        let [px, py, nx, ny] = pathPoint(shape.path, s.s);
+        if (now.e > 0 && shape !== plain) { const [qx, qy] = pathPoint(plain.path, s.s); px = mix(px, qx, now.e); py = mix(py, qy, now.e); }
+        const side = s.mine ? -shape.side : shape.side;
         const flip = side < 0 ? 1 : -1;
         const tx = now.x + (px * flip * now.k) + nx * flip * (s.off + drift), ty = now.y + py * now.k + ny * (s.off + drift);
         if (!s.mine) {
           let x = tx, y = ty;
           if (melt < 1 && from) { const [fx, fy, mx, my] = pathPoint(from, s.s); x = mix(fx + mx * s.off, tx, melt); y = mix(fy + my * s.off, ty, melt); }
-          put(x, y, s.size, white, s.a * twinkle);
+          const fresh = mine < 1 ? clamp(1 - (mine - s.s) * 9) : 0;
+          put(x, y, s.size * (1 + fresh * 0.5), white, s.a * twinkle * fade);
         } else {
-          const t = mode === 'filling' ? (since - 0.55 - s.s * (FILL - FLY) - s.late * 0.22) / FLY : 1;
+          const t = fill < 1 ? (time - s.s * (FILL - FLY) - s.late * 0.22) / FLY : 9;
           if (t <= 0) continue;
           const e = t >= 1 ? 1 : 1 - (1 - t) ** 2.4, arc = Math.sin(Math.min(1, t) * Math.PI);
           const dx = tx - s.sx, dy = ty - s.sy, l = Math.hypot(dx, dy) || 1;
           const land = t < 1 ? 0 : Math.max(0, 1 - (t - 1) * 2);
-          put(mix(s.sx, tx, e) + dy / l * arc * l * 0.10 * s.bend, mix(s.sy, ty, e) - arc * l * (0.12 + 0.05 * s.late), s.size * (1 + land * 0.5), teal, s.a * twinkle * smooth(t * 5));
+          put(mix(s.sx, tx, e) + dy / l * arc * l * 0.10 * s.bend, mix(s.sy, ty, e) - arc * l * (0.12 + 0.05 * s.late), s.size * (1 + land * 0.5), teal, s.a * twinkle * smooth(t * 5) * fade);
         }
       }
     }
@@ -295,26 +335,49 @@ async function start() {
   // ── 매 프레임 ──
   function step(dt) {
     if (!met) return; // 화면에 충분히 들어온 다음부터
-    clock += dt; since += dt;
+    clock += dt; since += dt; beat += dt * 0.95;
     const ease = rate => 1 - Math.exp(-dt * rate), to = (list, i, v, rate) => { list[i] += (v - list[i]) * ease(rate); };
+    const near = (now, goal, rate) => (Math.abs(goal - now) < 0.0015 ? goal : now + (goal - now) * ease(rate));
     alive = Math.min(1, alive + dt * 1.2);
-    // 나타나기 / 흩어지기
-    if (mode === 'gone') { pull = 1; scatter = Math.min(1, scatter + dt / 3.0); }
-    else { pull = scatter > 0.98 ? 0 : pull; scatter = Math.max(0, scatter - dt / 2.2); if (scatter < 0.02) pull = 0; }
-    if (mode === 'filling' && since > FILL + 0.75) { go('together'); }
-    if (mode === 'holding') { if (held < 0.8 && held + dt >= 0.8) say('이제 손을 떼 보세요.'); held += dt; }
-    beat += dt * (mode === 'holding' ? 1.55 : 0.95);
-    zoom += ((mode === 'holding' ? 1.13 : 1) - zoom) * ease(2.4);
+
+    // 스크롤 위치: a는 하트를 채우는 구간, d는 하트가 열리는 구간
+    const y0 = -section.getBoundingClientRect().top, a = clamp(y0 / size.pull), d = clamp((y0 - size.pull) / size.door);
+    const drawn = mode === 'drawn';
+    mine = drawn ? 1 : near(mine, range(a, 0.16, 0.48), 9);
+    const fillGoal = range(a, 0.46, 0.94);
+    fill = drawn ? Math.min(1, Math.max(fill + (since > 0.45 ? dt / FILL : 0), d > 0 ? 1 : 0)) : near(fill, fillGoal, 9);
+    if (d > 0) { mine = 1; fill = near(fill, 1, 14); }
+    // 빠르게 스크롤해도 차례가 섞이지 않게: 다 모인 다음에 열리고, 다 닫힌 다음에 아바타로 돌아감
+    leave = near(leave, grow > 0.04 ? 1 : range(d, 0, 0.36), 12); grow = near(grow, leave > 0.93 ? range(d, 0.40, 0.97) : 0, 14);
+    if (d >= 1) { leave = grow = fill = 1; }
+    form = leave > 0.02 ? 0 : Math.max(0, form - dt / 2.2);
+    if (mode === 'drawing' && a > 0.5) { stroke.raw = []; go('ready'); }
+
+    // 안내와 글
+    const canDraw = mode === 'drawing' || (mode === 'ready' && mine < 0.04 && d === 0);
+    section.classList.toggle('can-draw', canDraw);
+    section.classList.toggle('is-filling', fill > 0.45);
+    section.classList.toggle('is-open', grow >= 1);
+    if (!hint) say(fill >= 1 ? SAY.done : mine > 0.5 ? SAY.filling : SAY.ready);
+    const label = canDraw && mode === 'ready' ? '대신 그려 주기' : drawn && fill >= 1 && d === 0 && since > 6 ? '다시 그리기' : '';
+    if (button.textContent !== label) { button.textContent = label; button.hidden = !label; }
+    words.style.opacity = 1 - smooth(leave * 1.8);
+    // 손님이 직접 그렸으면 하트 속으로 데려감. 채우는 구간은 이미 끝났으니 건너뜀
+    if (drawn && fill >= 1 && !entered && since > FILL + 1.25) {
+      entered = true;
+      const top = section.getBoundingClientRect().top + scrollY;
+      if (d === 0) dispatchEvent(new CustomEvent('heart:enter', { detail: { from: Math.round(top + size.pull), to: Math.round(top + size.total) } }));
+    }
+    zoom += ((fill >= 1 ? 1.05 : 1) - zoom) * ease(2.4);
     pointer.on += ((clock - pointer.last < 1.5 && size.wide ? 1 : 0) - pointer.on) * ease(5);
 
-    // 시선: 그리는 중에는 붓끝, 채우는 중에는 자기가 채우는 끝
-    const now = heartNow(), cx = size.x, cy = size.y - size.unit * 0.1;
+    // 시선: 손님의 붓끝 → 자기가 채우는 끝 → 정면
+    const now = heartNow(), cx = size.x, cy = size.y - size.unit * 0.1, shape = stroke.shape || plain;
+    const tip = (s, side) => { const [px, py] = pathPoint(shape.path, s); return [now.x + px * (side < 0 ? 1 : -1), now.y + py]; };
     let gx = null, gy = null, happy = 0;
-    if (mode === 'filling' && since > 0.4) {
-      const [px, py] = pathPoint(stroke.shape.path, clamp((since - 0.55 - FLY * 0.7) / (FILL - FLY))), flip = -stroke.shape.side < 0 ? 1 : -1;
-      gx = now.x + px * flip; gy = now.y + py; happy = 0.5;
-    } else if (mode === 'together') { happy = 1; if (since < 1.6) { gx = now.x; gy = now.y; } else { gx = cx; gy = cy; } }
-    else if (mode === 'holding' || mode === 'gone') { gx = cx; gy = cy; happy = mode === 'holding' ? 1 : 0.6; }
+    if (fill >= 1) { gx = cx; gy = cy; happy = 1; }
+    else if (fill > 0) { [gx, gy] = tip(clamp((fill * (FILL + 0.22) - FLY * 0.7) / (FILL - FLY)), -shape.side); happy = 0.5; }
+    else if (mine > 0 && mode !== 'drawn') { [gx, gy] = tip(mine, shape.side); happy = 0.3; }
     else if (clock - pointer.last < 4) { gx = pointer.x; gy = pointer.y; happy = mode === 'drawing' ? 0.35 : 0; }
     let x, y;
     if (gx !== null) { x = Math.tanh((gx - cx) / (Math.max(size.w, 700) * 0.34)); y = Math.tanh((cy - gy) / (size.h * 0.42)); }
@@ -332,7 +395,9 @@ async function start() {
   }
 
   function render() {
+    if (grow >= 1) return; // 다 열려서 보일 것이 없음
     aim();
+    const scatter = leave > 0 ? leave : form, pull = leave > 0 ? 1 : 0;
     const pose = u => {
       gl.uniformMatrix4fv(u.uCamera, false, camera); gl.uniform3f(u.uEyePoint, 0, LOOK_Y, FAR);
       gl.uniform3f(u.uHead, ...me.head); gl.uniform4f(u.uBody, me.body, Math.sin(clock * 1.5), me.sway, 0); gl.uniform1f(u.uCheer, me.cheer);
@@ -353,9 +418,14 @@ async function start() {
       }
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     const { w, h, unit } = size, floor = size.wide ? -2.62 : -2.35, now = heartNow();
+    gl.useProgram(back.id); gl.bindVertexArray(sparkVao);
+    gl.uniform2f(back.u.uRes, w, h); gl.uniform4f(back.u.uHeart, now.x, now.y, now.r * now.k, 0); gl.uniform1fv(back.u['uRim[0]'], rims);
+    gl.uniform4f(back.u.uGlow, mix(size.wide ? 0.71 : 0.5, 0.5, now.e), mix(size.wide ? 0.5 : 0.72, 0.48, now.e), size.wide ? 0.52 : 1.1, size.wide ? 0.72 : 0.46);
+    gl.uniform3f(back.u.uOpen, smooth(range(leave, 0.62, 1)), smooth(range(grow, 0, 0.16)), grow);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (there) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, colorMap); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, depthMap);
       gl.useProgram(base.id); gl.bindVertexArray(sparkVao); gl.uniform1i(base.u.uClay, 0);
@@ -379,10 +449,10 @@ async function start() {
   }
 
   // ── 안내 선 (점선 반쪽 + 따라 그리는 빛) ──
-  const guide = section.querySelector('.heart-guide'), ghost = guide.querySelector('path'), comet = guide.querySelector('circle'), ring = section.querySelector('.heart-ring');
+  const guide = section.querySelector('.heart-guide'), ghost = guide.querySelector('path'), comet = guide.querySelector('circle');
   let guideKey = '';
   function drawGuide() {
-    const show = mode === 'ready' ? smooth((since - 0.6) / 0.8) : 0, { heart } = size;
+    const show = mode === 'ready' ? smooth((since - 0.6) / 0.8) * (1 - smooth(mine * 12)) : 0, { heart } = size;
     guide.style.opacity = show;
     if (show > 0) {
       const key = `${heart.x},${heart.y},${heart.r}`;
@@ -390,21 +460,19 @@ async function start() {
       const t = (since * 0.42) % 1.35, [x, y] = pathPoint(IDEAL, smooth(t));
       comet.setAttribute('cx', heart.x + x * heart.r); comet.setAttribute('cy', heart.y + y * heart.r); comet.style.opacity = t < 1 ? Math.min(1, t * 6, (1 - t) * 6) : 0;
     }
-    ring.style.setProperty('--p', clamp(held / 0.8));
   }
 
   // ── 입력 ──
   const spot = event => { const box = canvas.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
   const track = (x, y) => { pointer.x = x; pointer.y = y; pointer.last = clock; };
   let finger = null;
-  // 그리기와 누르기는 하트 자리(.heart-pad)에서만 받음. 나머지는 평소처럼 스크롤됨
+  // 그리기는 하트 자리(.heart-pad)에서만 받음. 나머지는 평소처럼 스크롤됨
   pad.addEventListener('pointerdown', event => {
     if (finger !== null || event.button) return;
+    if (!section.classList.contains('can-draw') || mode !== 'ready') return;
     const [x, y] = spot(event);
     track(x, y);
-    if (mode === 'ready') { stroke.raw = [[x, y]]; stroke.shape = null; go('drawing'); }
-    else if (mode === 'together') { held = 0; ring.style.left = x + 'px'; ring.style.top = y + 'px'; go('holding'); }
-    else return;
+    stroke.raw = [[x, y]]; stroke.shape = null; go('drawing');
     finger = event.pointerId;
     try { pad.setPointerCapture(finger); } catch { /* 없어도 그려짐 */ }
   });
@@ -419,19 +487,14 @@ async function start() {
     if (event.pointerId !== finger) return;
     finger = null;
     if (mode === 'drawing') finishStroke();
-    else if (mode === 'holding') {
-      if (held >= 0.8) go('gone'); else { go('together'); nudge('조금 더 길게 눌러 주세요.'); }
-      held = 0;
-    }
   };
   pad.addEventListener('pointerup', lift); pad.addEventListener('pointercancel', lift);
   pad.addEventListener('contextmenu', event => event.preventDefault());
-  // 그리지 않고도 끝까지 볼 수 있는 단추 (키보드 포함)
+  // 그리지 않고도 볼 수 있는 단추 (키보드 포함)
   button.addEventListener('click', () => {
     const { heart } = size;
     if (mode === 'ready') { stroke.raw = IDEAL.map(([x, y]) => [heart.x + x * heart.r, heart.y + y * heart.r]); finishStroke(); }
-    else if (mode === 'together') go('gone');
-    else if (mode === 'gone') { stroke.raw = []; stroke.shape = stroke.local = stroke.from = null; pull = 0; scatter = 1; go('ready'); }
+    else { stroke.raw = []; stroke.shape = stroke.local = stroke.from = null; stroke.side = 0; mine = fill = 0; entered = false; resize(); go('ready'); }
   });
 
   // ── 돌리기 ──
@@ -446,26 +509,26 @@ async function start() {
   }
   function loop() { if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(frame); }
   function pause() { cancelAnimationFrame(raf); raf = last = 0; }
-  resize(); go('ready');
+  resize();
   section.classList.add('is-drawn');
   const watch = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting; met ||= entry.intersectionRatio > 0.35;
     if (onScreen) loop(); else pause();
   }, { threshold: [0, 0.36] });
-  watch.observe(section);
+  watch.observe(stage);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else loop(); });
-  canvas.addEventListener('webglcontextlost', () => { watch.disconnect(); onScreen = false; pause(); section.classList.remove('has-heart'); });
+  canvas.addEventListener('webglcontextlost', () => { watch.disconnect(); onScreen = false; pause(); section.classList.remove('has-half', 'is-open'); });
   new ResizeObserver(() => { resize(); if (size) render(); }).observe(canvas);
 }
 
-// 3D를 쓸 수 없거나 동작 줄이기를 켰으면 글만 보임. 가까워졌을 때만 불러옴
+// 3D를 쓸 수 없거나 동작 줄이기를 켰으면 글만 보임. 오프닝이 끝나고 가까워졌을 때 불러옴
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('reducedMotion') === '1';
 if (section && !calm && 'WebGL2RenderingContext' in window) {
-  section.classList.add('has-heart');
+  section.classList.add('has-half');
   const nearby = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     nearby.disconnect();
-    start().catch(error => { console.warn('[heart]', error); section.classList.remove('has-heart'); });
+    import('./opening.js').then(({ quiet }) => quiet).then(start).catch(error => { console.warn('[heart]', error); section.classList.remove('has-half'); });
   }, { rootMargin: '120% 0px' });
   nearby.observe(section);
 }

@@ -26,7 +26,7 @@ AI 모델과 LLM을 검증·보안·배포 가능한 시스템으로 구현하�
 - 아바타 뒤의 입체 이름: three.js로 렌더링, 커서를 따라 글자가 고개를 돌리고 조명이 움직임. 3D를 쓸 수 없으면 CSS 글자로 표시
 - 스크롤하면 아바타의 노트북 화면 속으로 들어가 자기소개로 이어지는 전환 (화면 속 내용은 실제 HTML)
 - 대표 프로젝트를 빔프로젝터로 상영하는 스크롤 섹션: 비추는 이미지의 색이 빛줄기에 그대로 섞임
-- 마지막 연락 화면의 반쪽 하트: 손님이 하트를 반쪽 그리면 입자로 된 아바타가 나머지를 채움. 이메일은 늘 보이고, 가까워졌을 때만 불러옴
+- 반쪽 하트: 손님이 하트를 반쪽 그리면 입자로 된 아바타가 나머지를 채우고, 하트가 열리며 대표 프로젝트로 들어감. 그리지 않고 스크롤만 해도 진행됨
 - GSAP / ScrollTrigger 기반 스크롤 애니메이션과 Lenis 스무스 스크롤
 - Vercel 정적 호스팅, 별도 빌드 단계 없음
 
@@ -38,7 +38,7 @@ styles.css                 공용 홈 스타일
 src/main.js                스크롤 및 카드 프리뷰 인터랙션
 assets/fonts/              첫 화면 이름 글자 (Anton, SIL OFL, 필요한 글자만 추출)
 src/avatar.js              3D 아바타 렌더링·움직임 (맨 위 MOTION에서 속도 조절)
-src/avatar-look.js         아바타의 색과 셰이더 (첫 화면과 연락 화면이 함께 씀)
+src/avatar-look.js         아바타의 색과 셰이더 (첫 화면과 반쪽 하트가 함께 씀)
 src/avatar-shape.js        3D 아바타의 얼굴·머리·목깃·노트북 형태 (고친 뒤 scripts/build-avatar.mjs 실행)
 src/avatar-parts.js       아바타 형태 파일 읽기 (웹 워커에서 실행)
 assets/media/avatar-head.bin  위 형태를 미리 계산해 둔 파일
@@ -49,7 +49,7 @@ src/backdrop.js            아바타 뒤의 입체 이름
 src/gl.js                 화면을 멈추지 않고 셰이더를 준비하는 도우미
 src/vendor/three.js        three.js에서 쓰는 것만 묶은 파일 (직접 고치지 않음)
 src/music.js               아바타가 듣는 로파이 비트 (음원 파일 없이 Web Audio 연주, 기본 꺼짐)
-src/heart.js               연락 화면의 반쪽 하트
+src/heart.js               반쪽 하트와 하트가 열리는 장면
 src/projector.js           대표 프로젝트 빔프로젝터 상영
 projects/                  프로젝트 상세 페이지 5개와 공용 스타일
 assets/images/             카드 및 상세 페이지 이미지

@@ -17,10 +17,10 @@
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
     <script defer src="https://unpkg.com/lenis@1.3.31/dist/lenis.min.js"></script>
     <script type="module" src="/src/projector.js"></script>
+    <script type="module" src="/src/heart.js"></script>
     <script defer src="/src/main.js"></script>
     <script type="module" src="/src/avatar.js"></script>
     <script type="module" src="/src/backdrop.js"></script>
-    <script type="module" src="/src/heart.js"></script>
   </head>
   <body class="home">
     <a class="skip-link" href="#hero">본문으로 건너뛰기</a>
@@ -60,7 +60,26 @@
         </div>
       </section>
 
-      <section class="featured-section projector" id="story" aria-labelledby="featuredTitle">
+      <!-- 하트를 반쪽 그리면 아바타가 나머지를 채우고, 완성된 하트가 열리며 아래의 대표 프로젝트로 들어감 (src/heart.js) -->
+      <section class="half-section" aria-labelledby="halfTitle">
+        <div class="half-stage">
+          <canvas class="heart-canvas" aria-hidden="true"></canvas>
+          <svg class="heart-guide" aria-hidden="true"><path d="M0 0"/><circle r="5"/></svg>
+          <div class="half-inner">
+            <div class="heart-play">
+              <div class="heart-pad"></div>
+              <p class="heart-talk"><span role="status"></span><button type="button" hidden></button></p>
+            </div>
+            <div class="half-copy">
+              <h2 id="halfTitle">그럴듯한 답은<br>아직 반쪽이에요</h2>
+              <p>나머지 반쪽을<br>채우는 일을 합니다</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="featured-section projector" aria-labelledby="featuredTitle">
+        <span class="projector__start" id="story"></span>
         <div class="featured-inner">
           <canvas class="projector__beam" aria-hidden="true"></canvas>
           <div class="featured-heading" data-reveal>
@@ -150,20 +169,11 @@
         </div>
       </section>
 
-      <!-- 하트를 반쪽 그리면 입자로 된 아바타가 나머지를 채움 (src/heart.js). 3D를 쓸 수 없으면 글만 보임 -->
       <section class="contact-section" id="contact" aria-labelledby="contactTitle">
-        <canvas class="heart-canvas" aria-hidden="true"></canvas>
-        <svg class="heart-guide" aria-hidden="true"><path d="M0 0"/><circle r="5"/></svg>
-        <div class="heart-ring" aria-hidden="true"></div>
         <div class="contact-inner">
-          <div class="contact-copy">
-            <h2 id="contactTitle">함께 만들고 싶은 게 있나요?</h2>
-            <p><a href="mailto:byunhu35@gmail.com">byunhu35@gmail.com</a>으로 편하게 연락 주세요.</p>
-          </div>
-          <div class="heart-play">
-            <div class="heart-pad"></div>
-            <p class="heart-talk"><span role="status"></span><button type="button" hidden></button></p>
-          </div>
+          <h2 id="contactTitle">함께 만들고 싶은 게 있나요?<br><a href="mailto:byunhu35@gmail.com">byunhu35@gmail.com</a>으로<br>편하게 연락 주세요.</h2>
+          <!-- 여기까지 내려오면 첫 화면의 아바타가 옮겨 옴 (src/avatar.js) -->
+          <div class="contact-stage" aria-hidden="true"><div class="contact-screen">고맙습니다</div></div>
         </div>
       </section>
 

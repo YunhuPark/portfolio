@@ -107,7 +107,7 @@ function project(gl) {
     const media = slides[0].querySelector('.featured-card__media');
     let x = 0, y = 0;
     for (let node = media; node && node !== stage; node = node.offsetParent) { x += node.offsetLeft; y += node.offsetTop; }
-    layout = { w: box.width, h: box.height, x, y, sw: media.offsetWidth, sh: media.offsetHeight, px: px('--unit-x') * box.width, py: px('--unit-y') * box.height, size: parseFloat(css.getPropertyValue('--unit-size')) };
+    layout = { w: box.width, h: box.height, x, y, sw: media.offsetWidth, sh: media.offsetHeight, px: px('--unit-x') * box.width, py: px('--unit-y') * box.height, size: parseFloat(css.getPropertyValue('--unit-size')), door: section.querySelector('.projector__start')?.offsetTop || 0 };
     if (!program) return;
     const ratio = Math.min(devicePixelRatio || 1, 2) * Math.max(quality, 0.7);
     beam.width = Math.round(box.width * ratio); beam.height = Math.round(box.height * ratio);
@@ -120,10 +120,10 @@ function project(gl) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, haze.texture, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
-  // 고정 구간: 앞부분은 켜지는 시간, 나머지를 슬라이드가 나눠 가짐
-  const trackLength = () => section.offsetHeight - layout.h;
+  // 고정 구간: 하트가 열리는 동안(door)은 첫 장면에 머물고, 그 뒤 앞부분은 켜지는 시간, 나머지를 슬라이드가 나눠 가짐
+  const trackLength = () => section.offsetHeight - layout.h - layout.door;
   const LEAD = 0.05;
-  function trackAt(i) { return trackLength() * (LEAD + (1 - LEAD) * (i + 0.45) / slides.length); }
+  function trackAt(i) { return layout.door + trackLength() * (LEAD + (1 - LEAD) * (i + 0.45) / slides.length); }
 
   function show(i) {
     if (i === current) return;
@@ -174,9 +174,10 @@ function project(gl) {
     raf = 0;
     const raw = last ? (now - last) / 1000 : 0.016, dt = Math.min(raw, 0.05);
     last = now; clock += dt;
-    const progress = Math.min(1, Math.max(0, -section.getBoundingClientRect().top / Math.max(1, trackLength())));
+    const top = section.getBoundingClientRect().top, { door } = layout;
+    const progress = Math.min(1, Math.max(0, (-top - door) / Math.max(1, trackLength())));
     show(Math.min(slides.length - 1, Math.max(0, Math.floor((progress - LEAD) / (1 - LEAD) * slides.length))));
-    const lit = section.getBoundingClientRect().top < layout.h * 0.45 ? 1 : 0;
+    const lit = (door ? -top > door * 0.2 : top < layout.h * 0.45) ? 1 : 0; // 하트가 열리기 시작하면 켜짐
     power += (lit * (hovering ? 1.02 : 1) - power) * (1 - Math.exp(-dt * (lit ? 3.2 : 6)));
     tilt.x += (pointer.x - tilt.x) * (1 - Math.exp(-dt * 4));
     tilt.y += (pointer.y - tilt.y) * (1 - Math.exp(-dt * 4));

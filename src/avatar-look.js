@@ -1,5 +1,5 @@
 /*
- * 아바타의 색과 셰이더. 첫 화면(src/avatar.js)과 연락 화면(src/heart.js)이 함께 씁니다.
+ * 아바타의 색과 셰이더. 첫 화면(src/avatar.js)과 반쪽 하트(src/heart.js)이 함께 씁니다.
  */
 
 import { EYE, LAPTOP, LIGHT } from './avatar-shape.js';

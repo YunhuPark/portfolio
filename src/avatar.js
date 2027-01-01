@@ -90,6 +90,10 @@ async function start(el) {
   });
 
   let quality = 1, lastTime = 0, clock = 0, raf = 0, onScreen = true, lost = false;
+  // 마지막 연락 화면에서는 같은 캔버스를 옮겨 씀 (3D를 두 번 띄우지 않음)
+  const contact = document.querySelector('.contact-section'), stage = contact?.querySelector('.contact-stage'), note = contact?.querySelector('.contact-screen');
+  const home = document.createComment('avatar');
+  let guest = false;
   let size = null, zoom = 0, camera = null, headAt = [0, 0];
 
   // 노트북 화면의 중심과 크기 (베젤 안쪽)
@@ -110,7 +114,7 @@ async function start(el) {
     // 다 들어갔을 때 화면이 뷰포트를 꽉 채우도록 자기소개 패널을 노트북 비율로 키움
     const cover = Math.max(w, h * aspect);
     size = { w, h, laptop, x: read('--laptop-x', 0.5), y: read('--laptop-y', 0.7), cover };
-    if (!noMotion) {
+    if (!noMotion && !guest) {
       panel.style.width = cover + 'px';
       panel.style.height = cover / aspect + 'px';
     }
@@ -165,6 +169,7 @@ async function start(el) {
   function placePanel() {
     if (noMotion) return;
     panel.style.opacity = opening.dive > 0.34 ? 0 : '';
+    if (guest) { pin(note, note.offsetWidth, note.offsetHeight); return; }
     if (zoom >= 1) { panel.style.transform = `translate(${(size.w - size.cover) / 2}px, ${(size.h - size.cover / aspect) / 2}px)`; return; }
     pin(panel, size.cover, size.cover / aspect);
   }
@@ -186,7 +191,7 @@ async function start(el) {
     aimCamera();
     placePanel();
     headAt = toPixel([0, 0, 0.6]);
-    if (zoom >= 1 && !opening.dive || opening.covered) return; // 패널이나 오프닝이 화면을 다 덮음
+    if (zoom >= 1 && !guest && !opening.dive || opening.covered) return; // 패널이나 오프닝이 화면을 다 덮음
     gl.viewport(0, 0, el.width, el.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -236,6 +241,18 @@ async function start(el) {
     document.documentElement.classList.toggle('in-screen', zoom > 0.72);
   }
 
+  // 연락 화면이 보이면 그쪽으로, 벗어나면 첫 화면으로
+  function visit(there) {
+    if (there === guest) return;
+    guest = there;
+    if (there) { el.before(home); stage.prepend(el); } else home.replaceWith(el);
+    contact.classList.toggle('is-here', there);
+    zoom = there ? 0 : 1;
+    resize();
+    if (size && !lost) render();
+    loop();
+  }
+
   function step(dt) {
     clock += dt;
     opening.step(dt);
@@ -253,7 +270,7 @@ async function start(el) {
       }
       ({ x, y } = state.idle);
     }
-    followScroll(dt);
+    if (guest) zoom = 0; else followScroll(dt);
     const calm = 1 - Math.min(1, Math.max(zoom * 1.6, opening.dive * 4)); // 들어갈수록 몸이 멈춤
     const ease = rate => 1 - Math.exp(-dt * rate);
     const toward = (list, i, to, rate) => { list[i] += (to - list[i]) * ease(rate); };
@@ -327,7 +344,11 @@ async function start(el) {
   });
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; if (onScreen) loop(); else pause(); }).observe(el);
   document.addEventListener('visibilitychange', () => (document.hidden ? pause() : loop()));
-  el.addEventListener('webglcontextlost', () => { lost = true; pause(); opening.stop(); el.classList.remove('is-ready'); });
+  el.addEventListener('webglcontextlost', () => { lost = true; pause(); opening.stop(); el.classList.remove('is-ready'); document.body.classList.remove('has-guest'); });
+  if (stage) {
+    document.body.classList.add('has-guest');
+    new IntersectionObserver(([entry]) => visit(entry.isIntersecting), { rootMargin: '15% 0px 15% 0px' }).observe(contact);
+  }
   loop();
   opening.begin();
 }

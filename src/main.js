@@ -134,6 +134,13 @@ function initScrollMotion() {
     });
   }
 
+  // 하트가 완성되면 그 속으로 데려감 (src/heart.js). 도중에 스크롤하면 바로 멈춤
+  window.addEventListener('heart:enter', ({ detail: { from, to } }) => {
+    if (!lenisInstance) { window.scrollTo({ top: from, behavior: 'instant' }); window.scrollTo({ top: to, behavior: 'smooth' }); return; }
+    lenisInstance.scrollTo(from, { immediate: true, force: true });
+    lenisInstance.scrollTo(to, { duration: 3.6, easing: t => (t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2) });
+  });
+
   if (!gsap) return;
   const heroItems = [...document.querySelectorAll('[data-hero-reveal]')];
   gsap.from('.intro-word span', { yPercent: 34, autoAlpha: 0, duration: 1, stagger: .07, ease: 'power4.out' });
