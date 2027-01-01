@@ -20,6 +20,7 @@
     <script defer src="/src/main.js"></script>
     <script type="module" src="/src/avatar.js"></script>
     <script type="module" src="/src/backdrop.js"></script>
+    <script type="module" src="/src/heart.js"></script>
   </head>
   <body class="home">
     <a class="skip-link" href="#hero">본문으로 건너뛰기</a>
@@ -149,11 +150,20 @@
         </div>
       </section>
 
+      <!-- 하트를 반쪽 그리면 입자로 된 아바타가 나머지를 채움 (src/heart.js). 3D를 쓸 수 없으면 글만 보임 -->
       <section class="contact-section" id="contact" aria-labelledby="contactTitle">
+        <canvas class="heart-canvas" aria-hidden="true"></canvas>
+        <svg class="heart-guide" aria-hidden="true"><path d="M0 0"/><circle r="5"/></svg>
+        <div class="heart-ring" aria-hidden="true"></div>
         <div class="contact-inner">
-          <h2 id="contactTitle">함께 만들고 싶은 게 있나요?<br><a href="mailto:byunhu35@gmail.com">byunhu35@gmail.com</a>으로<br>편하게 연락 주세요.</h2>
-          <!-- 여기까지 내려오면 첫 화면의 아바타가 옮겨 옴 (src/avatar.js) -->
-          <div class="contact-stage" aria-hidden="true"><div class="contact-screen">고맙습니다</div></div>
+          <div class="contact-copy">
+            <h2 id="contactTitle">함께 만들고 싶은 게 있나요?</h2>
+            <p><a href="mailto:byunhu35@gmail.com">byunhu35@gmail.com</a>으로 편하게 연락 주세요.</p>
+          </div>
+          <div class="heart-play">
+            <div class="heart-pad"></div>
+            <p class="heart-talk"><span role="status"></span><button type="button" hidden></button></p>
+          </div>
         </div>
       </section>
 
