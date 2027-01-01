@@ -9,6 +9,7 @@
  */
 import { LOOK, shaders } from './avatar-look.js';
 import { loadShapes } from './avatar-parts.js';
+import { IDEAL, TIP, TOP, keepsake, pathPoint, resample, withHand } from './heart-curve.js';
 import { breathe, finishProgram, slowness, startProgram } from './gl.js';
 
 const section = document.querySelector('.half-section');
@@ -211,21 +212,6 @@ async function start() {
   function go(next) { mode = next; since = 0; }
 
   // ── 하트 ──
-  const heartAt = s => { const t = s * Math.PI; return [-16 * Math.sin(t) ** 3 / 16, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16]; }; // 왼쪽 반, 위 오목한 곳(0) → 아래 끝(1)
-  const TOP = heartAt(0)[1], TIP = heartAt(1)[1];
-  function resample(list, n) {
-    const reach = [0];
-    for (let i = 1; i < list.length; i++) reach.push(reach[i - 1] + Math.hypot(list[i][0] - list[i - 1][0], list[i][1] - list[i - 1][1]));
-    const total = reach.at(-1), out = [];
-    for (let i = 0, j = 0; i <= n; i++) {
-      const want = total * i / n;
-      while (j < reach.length - 2 && reach[j + 1] < want) j++;
-      const t = clamp((want - reach[j]) / ((reach[j + 1] - reach[j]) || 1));
-      out.push([mix(list[j][0], list[j + 1][0], t), mix(list[j][1], list[j + 1][1], t)]);
-    }
-    return { list: out, total };
-  }
-  const IDEAL = resample(Array.from({ length: 200 }, (_, i) => heartAt(i / 199)), 80).list;
   const rims = new Float32Array(RIM); // 구멍 모양 (backFS)
   {
     const turn = IDEAL.map(([x, y]) => [Math.atan2(-x, -(y - 0.08)) / Math.PI * (RIM - 1), Math.hypot(x, y - 0.08)]);
@@ -236,11 +222,7 @@ async function start() {
   }
   // 그린 선을 예쁜 반쪽으로 다듬되 손맛은 조금 남김
   function settle() {
-    const { heart } = size, { local } = stroke;
-    const left = IDEAL.map(([x, y], i) => {
-      const [u, v] = local ? local[i] : [x, y], k = local ? 0.22 : 0;
-      return [Math.min(0, mix(x, u, k)) * heart.r, mix(y, v, k) * heart.r];
-    });
+    const { r } = size.heart, left = withHand(stroke.local, 0.22).map(([x, y]) => [x * r, y * r]);
     return { side: stroke.side || -1, path: left };
   }
   function finishStroke() {
@@ -262,6 +244,7 @@ async function start() {
     stroke.side = bulge > 0 ? 1 : -1; // 오른쪽을 그렸으면 아바타가 왼쪽을 채움
     stroke.local = local.map(([x, y]) => [clamp(-Math.abs(x), -1.3, 0), clamp(y, TOP - 0.5, TIP)]);
     stroke.from = list; stroke.shape = settle(); fill = 0;
+    keepsake.path = stroke.local; keepsake.side = stroke.side;
     go('drawn');
   }
   function tooShort(text) { stroke.raw = []; go('ready'); nudge(text); }
@@ -276,11 +259,6 @@ async function start() {
   }
   let plain = null; // 손님이 안 그렸을 때의 반듯한 하트
   const FILL = 2.3, FLY = 1.05; // 나머지 반쪽을 채우는 시간, 입자 하나가 날아가는 시간(초)
-  function pathPoint(path, s) {
-    const at = clamp(s) * (path.length - 1), i = Math.min(path.length - 2, at | 0), t = at - i, a = path[i], b = path[i + 1];
-    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
-    return [a[0] + dx * t, a[1] + dy * t, -dy / l, dx / l];
-  }
   // 지금 하트의 자리: 완성되면 가운데로 와서 커지다가, 화면보다 커짐
   function heartNow() {
     const { heart, w, h } = size, e = smooth(leave), full = Math.min(w, h) * 0.27;
@@ -511,7 +489,8 @@ async function start() {
   function pause() { cancelAnimationFrame(raf); raf = last = 0; }
   resize();
   section.classList.add('is-drawn');
-  const watch = new IntersectionObserver(([entry]) => {
+  const watch = new IntersectionObserver(entries => {
+    const entry = entries.at(-1); // 한꺼번에 여러 번 알려 주면 마지막이 지금 상태
     onScreen = entry.isIntersecting; met ||= entry.intersectionRatio > 0.35;
     if (onScreen) loop(); else pause();
   }, { threshold: [0, 0.36] });
@@ -525,7 +504,8 @@ async function start() {
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('reducedMotion') === '1';
 if (section && !calm && 'WebGL2RenderingContext' in window) {
   section.classList.add('has-half');
-  const nearby = new IntersectionObserver(([entry]) => {
+  const nearby = new IntersectionObserver(entries => {
+    const entry = entries.at(-1); // 한꺼번에 여러 번 알려 주면 마지막이 지금 상태
     if (!entry.isIntersecting) return;
     nearby.disconnect();
     import('./opening.js').then(({ quiet }) => quiet).then(start).catch(error => { console.warn('[heart]', error); section.classList.remove('has-half'); });

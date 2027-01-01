@@ -71,7 +71,7 @@ function initCardVideoPreviews() {
       if (media.closest('.is-live') && media.closest('.is-on-screen')) play();
       return;
     }
-    new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : stop()), { threshold: .6 }).observe(media);
+    new IntersectionObserver(entries => (entries.at(-1).isIntersecting ? play() : stop()), { threshold: .6 }).observe(media);
   });
 }
 

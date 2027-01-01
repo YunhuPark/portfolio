@@ -203,12 +203,13 @@ function project(gl) {
     }
   }
   import('./opening.js').then(({ quiet }) => quiet).then(prepare, prepare);
-  const nearby = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { nearby.disconnect(); prepare(); } }, { rootMargin: '60% 0px' });
+  const nearby = new IntersectionObserver(entries => { const entry = entries.at(-1); if (entry.isIntersecting) { nearby.disconnect(); prepare(); } }, { rootMargin: '60% 0px' });
   nearby.observe(section);
 
   show(0);
   new ResizeObserver(() => { measure(); if (program && onScreen) draw(); }).observe(stage);
-  new IntersectionObserver(([entry]) => {
+  new IntersectionObserver(entries => {
+    const entry = entries.at(-1); // 한꺼번에 여러 번 알려 주면 마지막이 지금 상태
     onScreen = entry.isIntersecting;
     section.classList.toggle('is-on-screen', onScreen);
     if (onScreen) { const at = current; current = -1; show(Math.max(at, 0)); loop(); }
