@@ -131,7 +131,7 @@ function start(stage) {
     aim.set(event.clientX - box.left - view.w / 2, view.h / 2 - (event.clientY - box.top)); touched = time;
   }, { passive: true });
   new ResizeObserver(() => { resize(); if (ready) draw(0); }).observe(canvas);
-  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; if (onScreen) loop(); else pause(); }).observe(canvas);
+  new IntersectionObserver(entries => { const entry = entries.at(-1); onScreen = entry.isIntersecting; if (onScreen) loop(); else pause(); }).observe(canvas);
   document.addEventListener('visibilitychange', () => (document.hidden ? pause() : loop()));
   canvas.addEventListener('webglcontextlost', () => { lost = true; pause(); hero.classList.remove('has-backdrop'); canvas.remove(); });
   resize();

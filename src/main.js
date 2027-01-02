@@ -71,7 +71,7 @@ function initCardVideoPreviews() {
       if (media.closest('.is-live') && media.closest('.is-on-screen')) play();
       return;
     }
-    new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : stop()), { threshold: .6 }).observe(media);
+    new IntersectionObserver(entries => (entries.at(-1).isIntersecting ? play() : stop()), { threshold: .6 }).observe(media);
   });
 }
 
@@ -133,6 +133,13 @@ function initScrollMotion() {
       ScrollTrigger?.refresh();
     });
   }
+
+  // 하트가 완성되면 그 속으로 데려감 (src/heart.js). 도중에 스크롤하면 바로 멈춤
+  window.addEventListener('heart:enter', ({ detail: { from, to } }) => {
+    if (!lenisInstance) { window.scrollTo({ top: from, behavior: 'instant' }); window.scrollTo({ top: to, behavior: 'smooth' }); return; }
+    lenisInstance.scrollTo(from, { immediate: true, force: true });
+    lenisInstance.scrollTo(to, { duration: 3.6, easing: t => (t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2) });
+  });
 
   if (!gsap) return;
   const heroItems = [...document.querySelectorAll('[data-hero-reveal]')];

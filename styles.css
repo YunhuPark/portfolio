@@ -187,6 +187,46 @@ button { font: inherit; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+/* 반쪽 하트: 하트가 열리는 동안 바로 아래 대표 프로젝트가 뒤에 겹쳐 있음 (src/heart.js) */
+.half-section { position: relative; z-index: 12; padding: clamp(70px, 9vw, 130px) 0; background: #0e1519; color: #f0eee8; }
+.half-inner { width: min(1440px, 100%); margin: 0 auto; padding: 0 clamp(24px, 5vw, 80px); }
+.half-copy h2, .half-copy p { margin: 0; font-size: clamp(30px, 4vw, 60px); line-height: 1.28; font-weight: 650; letter-spacing: -.06em; word-break: keep-all; }
+.half-copy p { margin-top: .5em; color: var(--signal); }
+.heart-canvas, .heart-guide, .heart-play { display: none; }
+html:has(.has-half) { --draw: 150svh; --door: 130svh; }
+.has-half { height: calc(100svh + var(--draw) + var(--door)); padding: 0; background: none; pointer-events: none; }
+.has-half .half-stage { position: sticky; top: 0; pointer-events: auto; height: 100svh; overflow: hidden; background: #0e1519; }
+.has-half.is-drawn .half-stage { background: none; }
+.has-half.is-open .half-stage { visibility: hidden; }
+.has-half .heart-canvas, .has-half .heart-guide { position: absolute; display: block; inset: 0; width: 100%; height: 100%; }
+.has-half .heart-play { display: block; }
+.has-half .half-inner { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding-block: clamp(28px, 6vh, 64px) clamp(56px, 10vh, 96px); }
+.has-half .half-copy { display: grid; }
+.has-half .half-copy > * { grid-area: 1 / 1; margin: 0; transition: opacity .6s, translate .6s; }
+.has-half .half-copy p { opacity: 0; translate: 0 14px; }
+.has-half.is-filling .half-copy h2 { opacity: 0; translate: 0 -14px; }
+.has-half.is-filling .half-copy p { opacity: 1; translate: 0 0; transition-delay: .25s; }
+.heart-guide path { fill: none; stroke: #cfeef4; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 10; opacity: .6; }
+.heart-guide circle { fill: #fff; filter: drop-shadow(0 0 8px var(--signal)) drop-shadow(0 0 18px var(--signal)); }
+.heart-pad { width: min(38vw, 500px); height: clamp(250px, 50vh, 460px); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.can-draw .heart-pad { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.heart-talk { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; margin: 0; color: #e6eff0; font-size: clamp(17px, 1.4vw, 20px); letter-spacing: -.02em; word-break: keep-all; }
+.heart-talk button { min-height: 44px; padding: 0; border: 0; background: none; color: #a9bcc0; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; pointer-events: auto; cursor: pointer; }
+.heart-talk button:hover { color: #fff; }
+.projector__start { position: absolute; top: 0; left: 0; }
+.has-half + .is-projecting { height: calc(100svh + var(--slides) * 52svh + var(--door)); margin-top: calc(-100svh - var(--door)); }
+.has-half + .is-projecting .projector__start { top: var(--door); }
+@media (max-width: 767px) {
+  html:has(.has-half) { --draw: 130svh; --door: 110svh; }
+  .has-half .half-inner { justify-content: flex-start; padding: clamp(28px, 6svh, 60px) 20px 0; }
+  .has-half .half-copy { order: -1; text-align: center; }
+  .half-copy h2, .half-copy p { font-size: clamp(27px, 7.6vw, 34px); }
+  .has-half .heart-play { display: flex; flex-direction: column-reverse; margin-top: 12px; text-align: center; }
+  .heart-talk { flex-direction: column; flex-wrap: nowrap; min-height: 80px; font-size: 16px; }
+  .heart-talk button { min-height: 40px; }
+  .heart-pad { width: min(72vw, 270px); height: clamp(170px, 26svh, 230px); margin: 0 auto; }
+}
+
 /* ── 빔프로젝터 상영 (src/projector.js). 스크립트가 없으면 위의 카드 목록 그대로 ── */
 .is-projecting { height: calc(100svh + var(--slides) * 52svh); padding: 0; background: #0a0e13; color: #eef3f3; }
 .is-projecting .featured-inner { --unit-x: 60; --unit-y: 88; --unit-size: 118; position: sticky; top: 0; width: 100%; height: 100svh; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 64% 40%, #18202a, #0a0e13 78%); }
@@ -278,7 +318,7 @@ html:has(.is-projecting) { scroll-padding-top: 0; }
 .music-toggle[aria-pressed="true"] b:nth-child(2) { animation-duration: calc(var(--beat) / 2); }
 .music-toggle[aria-pressed="true"] b:nth-child(3) { animation-delay: calc(var(--beat) / -2); }
 @keyframes level { to { transform: scaleY(1); } }
-/* 마지막 연락 화면: 아바타가 다시 나옴 */
+/* 마지막 화면: 아바타가 노트북을 들고 인사함 (src/avatar.js) */
 .contact-section { position: relative; z-index: 10; overflow: hidden; background: radial-gradient(ellipse 42% 70% at 76% 62%, #2c353c, transparent 78%), #14181c; color: #f0eee8; }
 .contact-inner { position: relative; display: flex; align-items: center; width: min(1440px, 100%); min-height: min(86svh, 780px); margin: 0 auto; padding: clamp(60px, 8vw, 110px) clamp(24px, 5vw, 80px); }
 .contact-section h2 { position: relative; z-index: 3; margin: 0; font-size: clamp(27px, 3.7vw, 58px); line-height: 1.4; font-weight: 650; letter-spacing: -.06em; word-break: keep-all; }
