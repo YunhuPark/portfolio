@@ -318,11 +318,17 @@ html:has(.is-projecting) { scroll-padding-top: 0; }
 .music-toggle[aria-pressed="true"] b:nth-child(2) { animation-duration: calc(var(--beat) / 2); }
 .music-toggle[aria-pressed="true"] b:nth-child(3) { animation-delay: calc(var(--beat) / -2); }
 @keyframes level { to { transform: scaleY(1); } }
-/* 마지막 인사. 연락처는 바로 아래 푸터에 있음 */
-.contact-section { position: relative; z-index: 10; overflow: hidden; isolation: isolate; background: #0e1519; color: #f0eee8; }
-.contact-section::before { content: ''; position: absolute; z-index: -2; inset: 0; background: radial-gradient(ellipse 60% 78% at 50% 56%, #15333d, #10222a 42%, transparent 78%); }
-.contact-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(1440px, 100%); min-height: min(64svh, 600px); margin: 0 auto; padding: clamp(60px, 8vw, 110px) clamp(24px, 5vw, 80px); }
-.contact-section h2 { margin: 0; font-size: clamp(32px, 4.6vw, 70px); line-height: 1.25; font-weight: 650; letter-spacing: -.06em; word-break: keep-all; }
+/* 마지막 화면: 아바타가 노트북을 들고 인사함 (src/avatar.js) */
+.contact-section { position: relative; z-index: 10; overflow: hidden; background: radial-gradient(ellipse 42% 70% at 76% 62%, #2c353c, transparent 78%), #14181c; color: #f0eee8; }
+.contact-inner { position: relative; display: flex; align-items: center; width: min(1440px, 100%); min-height: min(86svh, 780px); margin: 0 auto; padding: clamp(60px, 8vw, 110px) clamp(24px, 5vw, 80px); }
+.contact-section h2 { position: relative; z-index: 3; margin: 0; font-size: clamp(27px, 3.7vw, 58px); line-height: 1.4; font-weight: 650; letter-spacing: -.06em; word-break: keep-all; }
+.contact-section a { display: inline-block; padding: .02em .42em .08em; border-radius: 999px; background: #f0eee8; color: #14181c; font-size: .84em; letter-spacing: -.045em; transition: background .2s; }
+.contact-section a:hover, .contact-section a:focus-visible { background: var(--signal); }
+.contact-stage { position: absolute; inset: 0; display: none; pointer-events: none; }
+.has-guest .contact-stage { display: block; }
+.contact-stage .intro-avatar { display: block; --laptop-x: .77; --laptop-y: .79; --laptop-width: .2; --laptop-max: .36; height: 100%; }
+.contact-screen { position: absolute; z-index: 2; top: 0; left: 0; display: grid; width: 640px; height: 400px; place-items: center; background: #101a22; color: var(--signal); font-size: 84px; font-weight: 700; letter-spacing: -.06em; transform-origin: 0 0; visibility: hidden; }
+.is-here .contact-screen { visibility: visible; }
 /* 프로젝트가 끝나면 음악 버튼은 비켜 줌. 음악을 켠 사람에게는 끌 수 있게 남김 */
 .music-toggle { transition: opacity .25s, visibility .25s; }
 .past-show .music-toggle[aria-pressed="false"] { opacity: 0; visibility: hidden; }
@@ -333,8 +339,11 @@ html:has(.is-projecting) { scroll-padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .music-toggle b { animation: none !important; } }
 @media (max-width: 767px) {
-  .contact-section::before { background: radial-gradient(ellipse 110% 50% at 50% 55%, #15333d, #10222a 45%, transparent 80%); }
-  .contact-inner { min-height: 46svh; padding: 72px 20px; }
+  .contact-inner { min-height: 0; padding: 72px 20px 0; }
+  .has-guest .contact-inner { padding-bottom: 440px; }
+  .has-guest .contact-section { background: radial-gradient(ellipse 90% 44% at 50% 72%, #2c353c, transparent 78%), #14181c; }
+  .contact-stage { inset: auto 0 0; height: 430px; }
+  .contact-stage .intro-avatar { --laptop-x: .5; --laptop-y: .77; --laptop-width: .52; --laptop-max: .5; }
 }
 .home .site-footer { padding-bottom: 54px; border-top: 1px solid rgba(255,255,255,.08); }
 
