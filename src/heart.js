@@ -227,11 +227,11 @@ async function start() {
   }
   function finishStroke() {
     const raw = stroke.raw;
-    if (raw.length < 4) return tooShort('조금 더 길게 그려 주세요.');
+    if (raw.length < 2) return tooShort('조금 더 길게 그려 주세요.');
     let { list, total } = resample(raw, 80);
     if (list[0][1] > list[80][1]) list = list.reverse();
     const [a, b] = [list[0], list[80]], chord = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (total < size.heart.r * 0.9) return tooShort('조금 더 크게 그려 주세요.');
+    if (total < size.heart.r * 0.7) return tooShort('조금 더 크게 그려 주세요.');
     if (chord < total * 0.22) return tooShort('반쪽이면 돼요. 나머지는 제가 그릴게요.');
     // 양 끝을 잇는 선을 축으로 본 모양
     const ax = [(b[0] - a[0]) / chord, (b[1] - a[1]) / chord], span = TIP - TOP;
@@ -320,23 +320,24 @@ async function start() {
     // 스크롤 위치: a는 하트를 채우는 구간, d는 하트가 열리는 구간
     const y0 = -section.getBoundingClientRect().top, a = clamp(y0 / size.pull), d = clamp((y0 - size.pull) / size.door);
     const drawn = mode === 'drawn';
-    mine = drawn ? 1 : near(mine, range(a, 0.16, 0.48), 9);
-    const fillGoal = range(a, 0.46, 0.94);
+    mine = drawn ? 1 : near(mine, range(a, 0.36, 0.62), 9);
+    const fillGoal = mode === 'drawing' ? 0 : range(a, 0.60, 0.96);
     fill = drawn ? Math.min(1, Math.max(fill + (since > 0.45 ? dt / FILL : 0), d > 0 ? 1 : 0)) : near(fill, fillGoal, 9);
     if (d > 0) { mine = 1; fill = near(fill, 1, 14); }
     // 빠르게 스크롤해도 차례가 섞이지 않게: 다 모인 다음에 열리고, 다 닫힌 다음에 아바타로 돌아감
     leave = near(leave, grow > 0.04 ? 1 : range(d, 0, 0.36), 12); grow = near(grow, leave > 0.93 ? range(d, 0.40, 0.97) : 0, 14);
     if (d >= 1) { leave = grow = fill = 1; }
     form = leave > 0.02 ? 0 : Math.max(0, form - dt / 2.2);
-    if (mode === 'drawing' && a > 0.5) { stroke.raw = []; go('ready'); }
+    if (mode === 'drawing' && d > 0) { stroke.raw = []; go('ready'); }
 
     // 안내와 글
-    const canDraw = mode === 'drawing' || (mode === 'ready' && mine < 0.04 && d === 0);
+    // 마우스는 하트가 열리기 전까지 언제든 그릴 수 있음. 손가락은 하트 자리가 스크롤을 막으므로, 저절로 그려지기 시작하면 놓아 줌
+    const canDraw = mode === 'drawing' || (mode === 'ready' && d === 0 && (mouse || mine < 0.04));
     section.classList.toggle('can-draw', canDraw);
     section.classList.toggle('is-filling', fill > 0.45);
     section.classList.toggle('is-open', grow >= 1);
     if (!hint) say(fill >= 1 ? SAY.done : mine > 0.5 ? SAY.filling : SAY.ready);
-    const label = canDraw && mode === 'ready' ? '대신 그려 주기' : drawn && fill >= 1 && d === 0 && since > 6 ? '다시 그리기' : '';
+    const label = mode === 'ready' && d === 0 ? (mine < 0.04 ? '대신 그려 주기' : mine > 0.6 ? '직접 그려 보기' : '') : drawn && fill >= 1 && d === 0 && since > 6 ? '다시 그리기' : '';
     if (button.textContent !== label) { button.textContent = label; button.hidden = !label; }
     words.style.opacity = 1 - smooth(leave * 1.8);
     // 손님이 직접 그렸으면 하트 속으로 데려감. 채우는 구간은 이미 끝났으니 건너뜀
@@ -352,10 +353,11 @@ async function start() {
     const now = heartNow(), cx = size.x, cy = size.y - size.unit * 0.1, shape = stroke.shape || plain;
     const tip = (s, side) => { const [px, py] = pathPoint(shape.path, s); return [now.x + px * (side < 0 ? 1 : -1), now.y + py]; };
     let gx = null, gy = null, happy = 0;
-    if (fill >= 1) { gx = cx; gy = cy; happy = 1; }
+    if (mode === 'drawing') { gx = pointer.x; gy = pointer.y; happy = 0.35; }
+    else if (fill >= 1) { gx = cx; gy = cy; happy = 1; }
     else if (fill > 0) { [gx, gy] = tip(clamp((fill * (FILL + 0.22) - FLY * 0.7) / (FILL - FLY)), -shape.side); happy = 0.5; }
     else if (mine > 0 && mode !== 'drawn') { [gx, gy] = tip(mine, shape.side); happy = 0.3; }
-    else if (clock - pointer.last < 4) { gx = pointer.x; gy = pointer.y; happy = mode === 'drawing' ? 0.35 : 0; }
+    else if (clock - pointer.last < 4) { gx = pointer.x; gy = pointer.y; happy = 0; }
     let x, y;
     if (gx !== null) { x = Math.tanh((gx - cx) / (Math.max(size.w, 700) * 0.34)); y = Math.tanh((cy - gy) / (size.h * 0.42)); }
     else {
@@ -442,10 +444,11 @@ async function start() {
   // ── 입력 ──
   const spot = event => { const box = canvas.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
   const track = (x, y) => { pointer.x = x; pointer.y = y; pointer.last = clock; };
-  let finger = null;
-  // 그리기는 하트 자리(.heart-pad)에서만 받음. 나머지는 평소처럼 스크롤됨
-  pad.addEventListener('pointerdown', event => {
-    if (finger !== null || event.button) return;
+  let finger = null, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // 마우스는 화면 어디서나, 손가락은 하트 자리(.heart-pad)에서만 그림. 나머지는 평소처럼 스크롤됨
+  stage.addEventListener('pointerdown', event => {
+    mouse = event.pointerType !== 'touch';
+    if (finger !== null || event.button || event.target.closest('button, a') || (!mouse && !pad.contains(event.target))) return;
     if (!section.classList.contains('can-draw') || mode !== 'ready') return;
     const [x, y] = spot(event);
     track(x, y);
@@ -457,9 +460,11 @@ async function start() {
     const [x, y] = spot(event);
     track(x, y);
     if (mode !== 'drawing' || event.pointerId !== finger) return;
-    const last = stroke.raw.at(-1);
-    if (Math.hypot(x - last[0], y - last[1]) > 2.5) stroke.raw.push([x, y]);
+    // 빠르게 그으면 한 번에 여러 점이 묶여 오므로 모두 풀어서 씀
+    for (const part of event.getCoalescedEvents?.() ?? []) add(spot(part));
+    add([x, y]);
   });
+  function add([x, y]) { const last = stroke.raw.at(-1); if (Math.hypot(x - last[0], y - last[1]) > 2.5) stroke.raw.push([x, y]); }
   const lift = event => {
     if (event.pointerId !== finger) return;
     finger = null;
@@ -470,7 +475,8 @@ async function start() {
   // 그리지 않고도 볼 수 있는 단추 (키보드 포함)
   button.addEventListener('click', () => {
     const { heart } = size;
-    if (mode === 'ready') { stroke.raw = IDEAL.map(([x, y]) => [heart.x + x * heart.r, heart.y + y * heart.r]); finishStroke(); }
+    if (mode === 'ready' && mine > 0.5) scrollTo({ top: section.getBoundingClientRect().top + scrollY, behavior: 'smooth' }); // 그리는 자리로 돌아감
+    else if (mode === 'ready') { stroke.raw = IDEAL.map(([x, y]) => [heart.x + x * heart.r, heart.y + y * heart.r]); finishStroke(); }
     else { stroke.raw = []; stroke.shape = stroke.local = stroke.from = null; stroke.side = 0; mine = fill = 0; entered = false; resize(); go('ready'); }
   });
 
