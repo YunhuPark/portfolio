@@ -209,7 +209,8 @@ html:has(.has-half) { --draw: 150svh; --door: 130svh; }
 .heart-guide path { fill: none; stroke: #cfeef4; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 10; opacity: .6; }
 .heart-guide circle { fill: #fff; filter: drop-shadow(0 0 8px var(--signal)) drop-shadow(0 0 18px var(--signal)); }
 .heart-pad { width: min(38vw, 500px); height: clamp(250px, 50vh, 460px); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.can-draw .heart-pad { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.can-draw .heart-pad { pointer-events: auto; touch-action: none; }
+@media (hover: hover) and (pointer: fine) { .can-draw .half-stage { cursor: crosshair; user-select: none; -webkit-user-select: none; } }
 .heart-talk { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; margin: 0; color: #e6eff0; font-size: clamp(17px, 1.4vw, 20px); letter-spacing: -.02em; word-break: keep-all; }
 .heart-talk button { min-height: 44px; padding: 0; border: 0; background: none; color: #a9bcc0; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; pointer-events: auto; cursor: pointer; }
 .heart-talk button:hover { color: #fff; }
